@@ -9,7 +9,11 @@
   :root { --ink: #141414; --y: #ffd43b; --y2: #fff4c2; --g: #f5f5f5; --muted: #555; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 595pt; height: 842pt; background: #fff; }
-  body { font-family: 'Noto Sans KR', sans-serif; color: var(--ink); position: relative; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-400.ttf') format('truetype'); font-weight: 400; }
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-500.ttf') format('truetype'); font-weight: 500; }
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-700.ttf') format('truetype'); font-weight: 700; }
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-900.ttf') format('truetype'); font-weight: 900; }
+  body { word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-family: 'NotoKR', 'Noto Sans KR', 'Malgun Gothic', sans-serif; color: var(--ink); position: relative; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .mono { font-family: 'JetBrains Mono', Consolas, monospace; }
 
   /* 상단 노란 영역 */
@@ -17,7 +21,7 @@
   .hero::before { content: ""; position: absolute; left: 300pt; top: -40pt; width: 330pt; height: 330pt; border-radius: 50%; border: 34pt solid rgba(255,255,255,.22); }
   .logos { position: relative; display: flex; align-items: center; gap: 9pt; }
   .logos img { width: 33pt; height: 33pt; display: block; }
-  .logos .dcs { border-radius: 6pt; }
+  .logos img.dcs { width: auto; height: 22pt; }
   .logos .x { font-size: 13pt; font-weight: 700; }
   .brand { position: relative; margin-top: 7pt; font-size: 8.5pt; font-weight: 700; }
   .tag { position: absolute; right: 37pt; top: 16pt; background: var(--ink); color: var(--y); font-size: 8.5pt; font-weight: 700; padding: 5pt 13pt; border-radius: 12pt; }
@@ -62,7 +66,7 @@
   .cur { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 6pt 10pt; margin-top: 8pt; }
   .c { display: flex; border: .6pt solid #ccc; border-radius: 4pt; overflow: hidden; min-height: 40pt; }
   .c .d { width: 44pt; flex: none; background: var(--ink); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .c .d i { font-style: normal; font-size: 6pt; color: var(--y); }
+  .c .d i { font-family: 'NotoKR', sans-serif; font-weight: 700; font-style: normal; font-size: 6pt; color: var(--y); }
   .c .d b { font-size: 9.5pt; }
   .c.r .d { background: #3a3a3a; }
   .c .t { padding: 6pt 10pt; }
@@ -90,7 +94,7 @@
 
 <header class="hero">
   <div class="logos">
-    <img class="dcs" src="../assets/dcs-mark.png" alt="대치에스학원">
+    <img class="dcs" src="../assets/dcs-logo.png" alt="대치에스학원">
     <span class="x">×</span>
     <img src="../assets/leejae-logo-black.png" alt="이재,영어">
   </div>
@@ -125,7 +129,7 @@
     <section>
       <h2>수업 특징 <em>POINT</em></h2>
       <div class="points">
-        <div><b><i>01</i>철저한 관리</b><span>본수업 + 강사가 직접 관리하는 클리닉</span></div>
+        <div><b><i>01</i>철저한 관리</b><span>본수업 + 강사가 직접 관리하는<br>개별 클리닉</span></div>
         <div><b><i>02</i>개념화·도식화</b><span>마인드매핑으로 문법을 정리</span></div>
         <div><b><i>03</i>공식으로 풀이</b><span>공식을 통해 문법문제를 해결</span></div>
         <div><b><i>04</i>이과 성향 최적화</b><span>논리와 구조로 이해하는 수업</span></div>
@@ -140,7 +144,7 @@
   <div class="cur">
     <div class="c"><div class="d mono"><i>01</i><b>1/5</b></div><div class="t"><b>문장 전체 보기</b><span>주어의 개수와 접속사의 개수로 문장 전체를 보는 연습</span></div></div>
     <div class="c"><div class="d mono"><i>02</i><b>1/12</b></div><div class="t"><b>동사 관련</b><span>수일치 · 능동태와 수동태 · 시제의 종류 · 동사의 종류</span></div></div>
-    <div class="c"><div class="d mono"><i>03</i><b>1/19</b></div><div class="t"><b>접속사 관련</b><span>등위·상관접속사와 병렬구조 · 관계대명사와 관계부사 · 명사절과 부사절 접속사</span></div></div>
+    <div class="c"><div class="d mono"><i>03</i><b>1/19</b></div><div class="t"><b>접속사 관련</b><span>등위·상관접속사와 병렬구조<br>관계대명사와 관계부사 · 명사절과 부사절 접속사</span></div></div>
     <div class="c"><div class="d mono"><i>04</i><b>1/26</b></div><div class="t"><b>대명사 관련</b><span>인칭대명사 · 지시대명사 · 부정대명사 · 재귀대명사</span></div></div>
     <div class="c r"><div class="d mono"><i>05</i><b>2/2</b></div><div class="t"><b>형용사·부사·비교</b><span>형용사와 부사의 이해 · 비교의 이해</span></div></div>
     <div class="c off"><div class="d mono"><i>휴강</i><b>2/9</b></div><div class="t"><b>휴강</b><span>2월 9일은 수업이 없습니다</span></div></div>
