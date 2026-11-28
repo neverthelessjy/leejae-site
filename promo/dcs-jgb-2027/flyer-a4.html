@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>대치에스 2027 정공법 — A4</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  @page { size: 210mm 297mm; margin: 0; }
+  :root { --ink: #141414; --y: #ffd43b; --y2: #fff4c2; --g: #f5f5f5; --muted: #555; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 595pt; height: 842pt; background: #fff; }
+  body { font-family: 'Noto Sans KR', sans-serif; color: var(--ink); position: relative; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .mono { font-family: 'JetBrains Mono', Consolas, monospace; }
+
+  /* 상단 노란 영역 */
+  .hero { position: relative; height: 240pt; background: var(--y); overflow: hidden; padding: 16pt 0 0 37pt; }
+  .hero::before { content: ""; position: absolute; left: 300pt; top: -40pt; width: 330pt; height: 330pt; border-radius: 50%; border: 34pt solid rgba(255,255,255,.22); }
+  .logos { position: relative; display: flex; align-items: center; gap: 9pt; }
+  .logos img { width: 33pt; height: 33pt; display: block; }
+  .logos .dcs { border-radius: 6pt; }
+  .logos .x { font-size: 13pt; font-weight: 700; }
+  .brand { position: relative; margin-top: 7pt; font-size: 8.5pt; font-weight: 700; }
+  .tag { position: absolute; right: 37pt; top: 16pt; background: var(--ink); color: var(--y); font-size: 8.5pt; font-weight: 700; padding: 5pt 13pt; border-radius: 12pt; }
+  h1 { position: relative; font-size: 55pt; font-weight: 900; line-height: 1; letter-spacing: -1pt; margin-top: 4pt; }
+  .def { position: relative; display: flex; align-items: center; gap: 1pt; font-size: 12.5pt; font-weight: 700; margin-top: 9pt; }
+  .def b { display: inline-block; background: var(--ink); color: var(--y); padding: 0 3pt; border-radius: 2pt; font-weight: 900; }
+  .def .plus { margin: 0 10pt; font-weight: 900; }
+  .slogan { position: relative; display: inline-block; margin-top: 10pt; background: #fff; border-radius: 4pt; padding: 6pt 13pt; font-size: 15pt; font-weight: 900; box-shadow: 3pt 3pt 0 var(--ink); }
+  .who { position: relative; margin-top: 11pt; font-size: 9pt; font-weight: 700; }
+  .formula { position: absolute; right: 37pt; top: 114pt; width: 186pt; background: #fff; border: 1.6pt solid var(--ink); border-radius: 6pt; padding: 11pt 14pt 13pt; box-shadow: 5pt 5pt 0 var(--ink); }
+  .formula h4 { font-size: 6.5pt; letter-spacing: .25em; font-weight: 700; color: #444; margin-bottom: 7pt; }
+  .formula p { display: flex; align-items: center; gap: 4pt; font-size: 9.5pt; font-weight: 700; margin-top: 4pt; }
+  .formula span.k { background: var(--y2); padding: 2pt 5pt; border-radius: 2pt; }
+  .formula span.a { background: var(--ink); color: var(--y); padding: 3pt 6pt; border-radius: 2pt; }
+  .formula i { font-style: normal; color: #444; }
+
+  /* 정보 4칸 */
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); height: 60pt; border-bottom: 1.6pt solid var(--ink); }
+  .facts div { text-align: center; padding-top: 7pt; border-right: .6pt solid #e6e6e6; }
+  .facts div:last-child { border-right: 0; }
+  .facts small { display: block; font-size: 6.5pt; color: #666; }
+  .facts b { display: block; font-size: 12.5pt; font-weight: 900; margin-top: 3pt; }
+  .facts span { display: inline-block; font-size: 7pt; font-weight: 700; margin-top: 2pt; }
+  .facts span.hl { background: var(--y); padding: 0 4pt; }
+
+  main { padding: 13pt 37pt 0; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22pt; }
+  h2 { display: flex; align-items: center; gap: 7pt; font-size: 11pt; font-weight: 900; margin-bottom: 8pt; }
+  h2 em { font-style: normal; background: var(--ink); color: var(--y); font-size: 6.5pt; font-weight: 700; letter-spacing: .1em; padding: 2pt 6pt; border-radius: 2pt; }
+  .for p { position: relative; background: var(--y2); border-radius: 4pt; padding: 7pt 10pt 7pt 24pt; font-size: 8.5pt; font-weight: 500; line-height: 1.5; margin-bottom: 8pt; }
+  .for p::before { content: "✓"; position: absolute; left: 10pt; top: 7pt; font-weight: 900; }
+  .points { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt; }
+  .points div { border: 1pt solid var(--ink); border-radius: 4pt; padding: 6pt 8pt; height: 42pt; }
+  .points b { display: flex; align-items: center; gap: 4pt; font-size: 8.5pt; font-weight: 900; }
+  .points b i { font-style: normal; background: var(--y); font-size: 6pt; padding: 1pt 3pt; border-radius: 2pt; }
+  .points span { display: block; font-size: 7pt; color: #444; margin-top: 2pt; line-height: 1.45; }
+
+  .cur-h { display: flex; justify-content: space-between; align-items: center; margin-top: 10pt; }
+  .cur-h h2 { margin-bottom: 0; }
+  .cur-h small { font-size: 7pt; color: #444; }
+  .cur-h small b { color: var(--ink); }
+  .cur { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 6pt 10pt; margin-top: 8pt; }
+  .c { display: flex; border: .6pt solid #ccc; border-radius: 4pt; overflow: hidden; min-height: 40pt; }
+  .c .d { width: 44pt; flex: none; background: var(--ink); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .c .d i { font-style: normal; font-size: 6pt; color: var(--y); }
+  .c .d b { font-size: 9.5pt; }
+  .c.r .d { background: #3a3a3a; }
+  .c .t { padding: 6pt 10pt; }
+  .c .t b { font-size: 9.5pt; font-weight: 900; background: linear-gradient(transparent 55%, var(--y) 55%); }
+  .c .t span { display: block; font-size: 7pt; color: #444; margin-top: 3pt; line-height: 1.5; }
+  .c.off { border: .8pt dashed #bdbdbd; }
+  .c.off .d { background: #bdbdbd; }
+  .c.off .t b { background: none; color: #555; font-weight: 700; }
+
+  .hw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7pt; margin-top: 8pt; }
+  .hw div { display: flex; align-items: center; gap: 8pt; background: var(--g); border-radius: 4pt; padding: 8pt 9pt; height: 52pt; }
+  .hw .n { flex: none; width: 24pt; height: 24pt; border-radius: 50%; background: var(--y); display: flex; align-items: center; justify-content: center; font-size: 11pt; font-weight: 700; }
+  .hw b { display: block; font-size: 8.5pt; font-weight: 700; }
+  .hw span { display: block; font-size: 6.5pt; color: #555; margin-top: 2pt; line-height: 1.5; }
+
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 66pt; background: var(--ink); color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 0 37pt; }
+  .foot small { display: block; font-size: 7.5pt; color: var(--y); font-weight: 700; }
+  .foot strong { display: block; font-size: 15pt; font-weight: 900; margin-top: 2pt; }
+  .foot .ph { text-align: right; font-size: 7.5pt; color: #ddd; }
+  .foot .ph p + p { margin-top: 3pt; }
+  .foot .ph b { color: var(--y); font-size: 11.5pt; font-weight: 700; margin-left: 4pt; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="logos">
+    <img class="dcs" src="../assets/dcs-mark.png" alt="대치에스학원">
+    <span class="x">×</span>
+    <img src="../assets/leejae-logo-black.png" alt="이재,영어">
+  </div>
+  <p class="brand">대치에스학원 × 이재,영어</p>
+  <span class="tag">2027 예비고1·2 · 1·2월</span>
+  <h1>정·공·법</h1>
+  <p class="def"><b>정</b>해진 <span class="plus">+</span> <b>공</b>식으로 푸는 <span class="plus">+</span> 문<b>법</b></p>
+  <div class="slogan">문법의 기틀을 세우자!</div>
+  <p class="who">이재영 선생님 &nbsp;·&nbsp; 27년 고1·2 대상</p>
+  <div class="formula">
+    <h4>THE FORMULA</h4>
+    <p><span class="k">개념화</span><i>+</i><span class="k">도식화</span></p>
+    <p><i>=</i><span class="k">마인드맵</span></p>
+    <p><i>→</i><span class="k">풀이 공식</span><i>→</i><span class="a">정답</span></p>
+  </div>
+</header>
+
+<section class="facts">
+  <div><small>개강</small><b>1월 5일(화)</b><span>27년 예비고1·2</span></div>
+  <div><small>수업</small><b>화 오후 7–10시</b><span>주 1회</span></div>
+  <div><small>기간</small><b>1~2월 총 7회</b><span class="hl">2월 9일 휴강</span></div>
+  <div><small>클리닉</small><b>수업 후 개별</b><span>강사 직접 관리</span></div>
+</section>
+
+<main>
+  <div class="row">
+    <section class="for">
+      <h2>이런 학생에게 <em>FOR YOU</em></h2>
+      <p>중등과정 동안 수·과학에 집중하느라 영어 공부량이 부족했던 학생</p>
+      <p>문법 도식화로 문제 풀이 공식을 완성하고 싶은 학생</p>
+    </section>
+    <section>
+      <h2>수업 특징 <em>POINT</em></h2>
+      <div class="points">
+        <div><b><i>01</i>철저한 관리</b><span>본수업 + 강사가 직접 관리하는 클리닉</span></div>
+        <div><b><i>02</i>개념화·도식화</b><span>마인드매핑으로 문법을 정리</span></div>
+        <div><b><i>03</i>공식으로 풀이</b><span>공식을 통해 문법문제를 해결</span></div>
+        <div><b><i>04</i>이과 성향 최적화</b><span>논리와 구조로 이해하는 수업</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="cur-h">
+    <h2>1·2월 진도계획 <em>CURRICULUM</em></h2>
+    <small>교재 <b>Syntax 3.0</b> (자체교재)</small>
+  </div>
+  <div class="cur">
+    <div class="c"><div class="d mono"><i>01</i><b>1/5</b></div><div class="t"><b>문장 전체 보기</b><span>주어의 개수와 접속사의 개수로 문장 전체를 보는 연습</span></div></div>
+    <div class="c"><div class="d mono"><i>02</i><b>1/12</b></div><div class="t"><b>동사 관련</b><span>수일치 · 능동태와 수동태 · 시제의 종류 · 동사의 종류</span></div></div>
+    <div class="c"><div class="d mono"><i>03</i><b>1/19</b></div><div class="t"><b>접속사 관련</b><span>등위·상관접속사와 병렬구조 · 관계대명사와 관계부사 · 명사절과 부사절 접속사</span></div></div>
+    <div class="c"><div class="d mono"><i>04</i><b>1/26</b></div><div class="t"><b>대명사 관련</b><span>인칭대명사 · 지시대명사 · 부정대명사 · 재귀대명사</span></div></div>
+    <div class="c r"><div class="d mono"><i>05</i><b>2/2</b></div><div class="t"><b>형용사·부사·비교</b><span>형용사와 부사의 이해 · 비교의 이해</span></div></div>
+    <div class="c off"><div class="d mono"><i>휴강</i><b>2/9</b></div><div class="t"><b>휴강</b><span>2월 9일은 수업이 없습니다</span></div></div>
+    <div class="c r"><div class="d mono"><i>06</i><b>2/16</b></div><div class="t"><b>조동사와 대동사</b><span>조동사의 활용 · 가정법 · 조동사 vs be동사</span></div></div>
+    <div class="c r"><div class="d mono"><i>07</i><b>2/23</b></div><div class="t"><b>특수구문</b><span>강조 · 도치 · Final 정리</span></div></div>
+  </div>
+
+  <h2 style="margin-top:12pt">과제 &amp; 테스트 <em>HOMEWORK</em></h2>
+  <div class="hw">
+    <div><span class="n">1</span><p><b>개별 단어시험</b><span>매 클리닉 시간, 단어량은 학생별 관리</span></p></div>
+    <div><span class="n">2</span><p><b>문법 도식화 시험</b><span>매주 시험으로 철저히 암기</span></p></div>
+    <div><span class="n">3</span><p><b>100% 연계 과제</b><span>개념수업에 그대로 적용되는 과제</span></p></div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div><small>1월 5일(화) 개강 · 화요일 저녁반</small><strong>지금 상담 예약하세요</strong></div>
+  <div class="ph">
+    <p>대치에스학원<b>02.2244.8878</b></p>
+    <p>이재,영어<b>010.3475.0519</b></p>
+  </div>
+</footer>
+
+</body>
+</html>
