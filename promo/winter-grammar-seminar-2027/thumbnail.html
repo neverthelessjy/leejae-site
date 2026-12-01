@@ -7,39 +7,39 @@
   @font-face { font-family: 'NK'; src: url('../assets/fonts/NotoSansKR-500.ttf'); font-weight: 500; }
   @font-face { font-family: 'NK'; src: url('../assets/fonts/NotoSansKR-700.ttf'); font-weight: 700; }
   @font-face { font-family: 'NK'; src: url('../assets/fonts/NotoSansKR-900.ttf'); font-weight: 900; }
-  :root { --navy: #14294a; --navy2: #1f3a5f; --blue: #3a74b5; --sky: #8dbbe3; --ice: #eaf3fb; --gold: #ffd34d; }
+  :root { --navy: #14294a; --blue: #2f68ad; --sky: #8dbbe3; --ice: #e6f0f8; --gold: #ffd34d; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1280px; height: 720px; overflow: hidden; }
-  body { position: relative; font-family: 'NK', sans-serif; color: #fff;
-    background: radial-gradient(circle at 78% 40%, #2c5487 0%, var(--navy2) 38%, var(--navy) 80%); }
+  body { position: relative; font-family: 'NK', sans-serif; color: var(--navy);
+    background: linear-gradient(115deg, #f7fbfe 0%, var(--ice) 55%, #c9dceb 100%); }
   .flake { position: absolute; color: var(--sky); }
-  .glow { position: absolute; right: 60px; top: 70px; width: 520px; height: 520px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(141,187,227,.35), rgba(141,187,227,0) 70%); }
 
-  .teacher { position: absolute; right: 30px; top: 70px; width: 430px; }
-  .teacher img { width: 100%; display: block; filter: drop-shadow(0 0 3px rgba(234,243,251,.9)) drop-shadow(0 0 24px rgba(141,187,227,.6)); }
-  .photo { position: absolute; right: 0; top: 0; width: 544px; height: 720px;
-    background: url('teacher-frame.jpg') center / cover no-repeat;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 28%); }
-  .name { position: absolute; right: 70px; bottom: 34px; background: #fff; color: var(--navy); font-weight: 900;
-    font-size: 34px; padding: 8px 26px; border-radius: 40px; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
-  .name small { font-size: 22px; font-weight: 700; color: var(--blue); margin-right: 8px; }
+  .photo { position: absolute; right: 0; top: 0; width: 520px; height: 720px;
+    background: url('teacher-frame.jpg') center top / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 26%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 26%); }
 
-  .left { position: absolute; left: 64px; top: 110px; width: 760px; }
-  .tag { display: inline-block; background: var(--gold); color: var(--navy); font-weight: 900; font-size: 36px;
-    padding: 6px 26px; border-radius: 10px; transform: rotate(-2deg); }
-  .season { margin-top: 28px; font-size: 44px; font-weight: 700; color: var(--ice); letter-spacing: -0.01em; }
-  h1 { font-size: 168px; font-weight: 900; line-height: 1.0; letter-spacing: -0.04em; margin-top: 40px;
-    text-shadow: 0 8px 0 rgba(0,0,0,.25); }
-  h1 em { font-style: normal; color: var(--gold); }
+  .left { position: absolute; left: 64px; top: 96px; width: 780px; }
+  .tag { display: inline-block; background: var(--navy); color: #fff; font-weight: 900; font-size: 34px;
+    padding: 8px 26px; border-radius: 12px; }
+  .tag b { color: var(--gold); }
+  h1 { margin-top: 26px; font-size: 176px; font-weight: 900; line-height: 1.0; letter-spacing: -0.045em; }
+  h1 span { position: relative; z-index: 0; }
+  h1 em { font-style: normal; color: var(--blue); position: relative; }
+  h1 em::after { content: ''; position: absolute; left: -6px; right: -6px; bottom: 34px; height: 44px;
+    background: var(--gold); z-index: -1; border-radius: 6px; }
+  h1 em { z-index: 0; isolation: isolate; }
 
-  .courses { display: flex; gap: 18px; margin-top: 36px; }
-  .c { background: rgba(255,255,255,.96); color: var(--navy); border-radius: 18px; padding: 16px 24px 18px; min-width: 300px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.28); }
-  .c b { display: block; font-size: 40px; font-weight: 900; letter-spacing: -0.02em; }
+  .courses { display: flex; flex-direction: column; gap: 14px; margin-top: 38px; }
+  .c { display: flex; align-items: baseline; gap: 18px; }
+  .c b { font-size: 46px; font-weight: 900; letter-spacing: -0.02em; background: #fff; padding: 4px 20px 8px;
+    border-radius: 12px; box-shadow: 0 6px 18px rgba(20,41,74,.14); }
   .c b span { color: var(--blue); }
-  .c small { display: block; margin-top: 2px; font-size: 25px; font-weight: 700; color: #51627a; }
+  .c small { font-size: 30px; font-weight: 700; color: #3d5170; }
+
+  .name { position: absolute; right: 44px; bottom: 36px; background: var(--navy); color: #fff; font-weight: 900;
+    font-size: 34px; padding: 8px 26px; border-radius: 40px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .name small { font-size: 22px; font-weight: 700; color: var(--sky); margin-right: 8px; }
 </style>
 </head>
 <body>
@@ -52,18 +52,16 @@
     </g>
   </symbol>
 </svg>
-<svg class="flake" style="right:470px;top:40px;width:90px;height:90px;opacity:.5"><use href="#flake"/></svg>
-<svg class="flake" style="right:40px;top:30px;width:120px;height:120px;opacity:.35"><use href="#flake"/></svg>
-<svg class="flake" style="left:700px;top:620px;width:50px;height:50px;opacity:.45"><use href="#flake"/></svg>
-<svg class="flake" style="left:690px;top:70px;width:40px;height:40px;opacity:.5"><use href="#flake"/></svg>
-<div class="glow"></div>
+<svg class="flake" style="left:600px;top:40px;width:90px;height:90px;opacity:.7"><use href="#flake"/></svg>
+<svg class="flake" style="left:700px;top:120px;width:44px;height:44px;opacity:.6"><use href="#flake"/></svg>
+<svg class="flake" style="left:640px;top:600px;width:60px;height:60px;opacity:.5"><use href="#flake"/></svg>
 
 <div class="photo"></div>
 <div class="name"><small>대치동</small>이재영 T.</div>
 
 <div class="left">
-  <span class="tag">2027 겨울방학 설명회</span>
-  <h1>문법<em>특강</em></h1>
+  <span class="tag"><b>2027</b> 겨울방학 설명회</span>
+  <h1><span>문법</span><em>특강</em></h1>
   <div class="courses">
     <div class="c"><b>A to Z <span>Grammar</span></b><small>12회 · 문법 전 범위 1회독</small></div>
     <div class="c"><b>Half <span>Grammar</span></b><small>7회 · 기초 문법 한 바퀴</small></div>
