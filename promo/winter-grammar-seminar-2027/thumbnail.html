@@ -18,6 +18,10 @@
 
   .teacher { position: absolute; right: 30px; top: 70px; width: 430px; }
   .teacher img { width: 100%; display: block; filter: drop-shadow(0 0 3px rgba(234,243,251,.9)) drop-shadow(0 0 24px rgba(141,187,227,.6)); }
+  .photo { position: absolute; right: 0; top: 0; width: 448px; height: 720px;
+    background: url('teacher-frame.jpg') center / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 28%); }
   .name { position: absolute; right: 70px; bottom: 34px; background: #fff; color: var(--navy); font-weight: 900;
     font-size: 34px; padding: 8px 26px; border-radius: 40px; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
   .name small { font-size: 22px; font-weight: 700; color: var(--blue); margin-right: 8px; }
@@ -54,7 +58,7 @@
 <svg class="flake" style="left:690px;top:70px;width:40px;height:40px;opacity:.5"><use href="#flake"/></svg>
 <div class="glow"></div>
 
-<div class="teacher"><img src="../assets/jay-cari-cutout.png" alt=""></div>
+<div class="photo"></div>
 <div class="name"><small>대치동</small>이재영 T.</div>
 
 <div class="left">
