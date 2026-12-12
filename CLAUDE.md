@@ -32,6 +32,14 @@ www.real-englishjy.co.kr 의 원본 저장소. 맥북 2대, 맥 1대, 윈도우 
 
 - `index.html` 한 파일에 모든 페이지가 들어 있다(약 250KB). 메뉴는 `showPage('아이디')`로 `<section class="page" id="...">`를 전환한다: `about`, `classes`(수업 안내), `student`(수강생전용), `data`(자료실), `qa`, `seminar`, `notice`.
 - 예외로 이벤트성 특강은 따로 링크를 걸 수 있게 별도 파일로 둔다: `grammar.html`(A to Z 문법 특강 안내, 브로슈어 내용). 대치메카 팝업과 수업 안내의 대치메카 블록에서 이 페이지로 연결한다. 특강이 끝나면 연결을 떼고 파일을 지운다.
+- **A to Z 문법특강(2026 Winter, 중등부) 확정 정보** (사용자 확인, 2026-12-12): 세 학원에서 같은 교재·커리큘럼으로 진행, 시작 시간은 모두 AM 10:00 – 12:30 +α, 12회.
+  - 이재,영어 월·금: 1/4(월) 개강 · 2/26 종강
+  - 대치메카 화·목: 1/5(화) 개강 · 2/25(목) 종강 (02.568.5202)
+  - 새움학원 수·토: 1/6(수) 개강 · 2/27 종강 (02.558.1060)
+  - 수업 1회 구성: Stamp Quiz 20분 · 본수업 **120분** · 질의응답 15분+α. `index.html` 대치메카 블록의 TIME TABLE을 140분 → 120분으로 고쳐 `grammar.html`과 맞췄다. 두 곳의 시간을 항상 같이 고친다.
+  - 수강료는 홈페이지·홍보물에 넣지 않는다(사용자 결정).
+  - `grammar.html` 시간표에는 요일만 있고 학원별 개강·종강일은 아직 없다. `index.html`의 팝업·수업 안내에는 대치메카 반만 있다(이재,영어·새움 A to Z 반은 미게시).
+  - 세 학원 통합 카톡 포스터(1080×2600, 주소·수강료 없음)는 Claude 디자인 아티팩트 "A to Z 문법특강 통합 홍보물"에 있다(`promo/`에 원본 없음). 내용을 바꾸면 이 정보와 포스터를 함께 고친다.
 - 이미지는 저장소 최상위에, PDF 자료는 `materials/`에 둔다. PDF 링크는 한글 파일명을 URL 인코딩해서 건다.
 - `promo/`는 홍보물 작업 폴더다(배포 제외). 행사마다 폴더를 하나 두고 HTML로 디자인한 뒤 `promo/render.ps1`로 뽑는다(A4는 `pdf`, 카톡용은 `png 1080 1350`). 첫 결과물: `dcs-winter-2027/`(대치에스 겨울 Half Grammar 특강 A4 전단지·카톡 이미지). 한글 글꼴은 `promo/assets/fonts/`의 고정 굵기 Noto Sans KR을 쓴다(웹폰트·가변 글꼴은 PDF에서 Type3로 들어가 글씨가 번져 보임). 이 폴더는 용량 때문에 올리지 않으므로, 없으면 `pip install fonttools` 후 `python -m fontTools.varLib.instancer C:/Windows/Fonts/NotoSansKR-VF.ttf wght=700 --static -o promo/assets/fonts/NotoSansKR-700.ttf`처럼 400·500·700·900을 만든다. 카톡용 PNG는 배율 2로 뽑는다. 유튜브 썸네일은 `png 1280 720 1`로 뽑는다(예: `winter-grammar-seminar-2027/thumbnail.html`). 썸네일에는 영상 캡처를 쓴다(사용자 선택: 유튜브 `maxresdefault.jpg`에서 강사 부분을 잘라 오른쪽에 넣음). 캐리커처가 필요하면 검은 배경을 뺀 `promo/assets/jay-cari-cutout.png`를 쓴다. 완성한 홍보물은 학원별 구글 드라이브 폴더(`내 드라이브(neverthelessjy@gmail.com)` 아래)에 저장한다: 대치에스는 `12.DCS 휘경` 최상위(사용자 지정), 새움학원은 `18.새움학원/ECT`. 두 학원에 걸친 홍보물(예: 겨울 문법특강 설명회 썸네일)은 두 곳 모두에 넣는다. 윈도우 데스크탑에서는 Drive 커넥터가 다른 계정(eyouenglish)에 연결돼 있으므로, 동기화 폴더 `C:\Users\nevertheless\내 드라이브(neverthelessjy@gmail.com)\`에 파일을 복사해 저장한다.
 - **구독해 주차 표지**: 기준은 아티팩트 "구독해 수업 표지 디자인"의 1a 시안이다(크림 바탕, 주아 글꼴, 구·독·해 세로 배치, 앞·뒷면 2쪽, 이재영어 × 새움학원 로고). 워크북 안의 "Logical Thinking 3.0" 쪽은 구독해 표지가 아니다. 주차마다 틀은 그대로 두고 강조색과 바탕만 조금 바꾼다(사용자 결정): 4주차는 빨강 `#b8341f`·`#f6f3ec`, 5주차는 청록 `#1f6b62`·`#f2f3ee`, 6주차는 보라 `#6b3a78`·`#f4f1f4`. 원본은 `promo/gudokhae-cover/week06.html`(주차마다 파일 하나), 완성 PDF는 `pdf-work/output/`에 둔다.
