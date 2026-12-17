@@ -122,16 +122,16 @@ pres.addSection({ title: "수업 소개" });
 {
   const s = content("수업 소개", "GOAL", "구·독·해가 목표로 하는 세 가지");
   const goals = [
-    ["정확한 해석,\n적확한 독해", "문장 하나를 정확히 해석하고, 지문 전체를 맞게 읽는다"],
-    ["고난도 문장까지\n문장분석", "길고 복잡한 수능 문장도 구조로 쪼개 읽는 연습"],
-    ["논리적 글읽기로\n문제풀이", "감이 아니라 글의 논리를 따라 정답을 고른다"],
+    ["정확한 해석,\n적확한 독해", "문장 하나를 정확히 해석하고,\n지문 전체를 맞게 읽는다"],
+    ["고난도 문장까지\n문장분석", "길고 복잡한 수능 문장도\n구조로 쪼개 읽는 연습"],
+    ["논리적 글읽기로\n문제풀이", "감이 아니라 글의 논리를 따라\n정답을 고른다"],
   ];
   goals.forEach(([h, b], i) => {
     const x = 0.5 + i * 3.1;
     T(s, "0" + (i + 1), { x, y: 1.5, w: 2.8, h: 1.0, fontSize: 60, bold: true, color: RED, fontFace: "Georgia" });
     s.addShape(pres.shapes.LINE, { x, y: 2.6, w: 2.8, h: 0, line: { color: INK, width: 1.5 }, objectName: "목표 구분선 " + (i + 1) });
     T(s, h, { x, y: 2.75, w: 2.8, h: 0.9, fontSize: 18, bold: true, color: INK, valign: "top" });
-    T(s, b, { x, y: 3.75, w: 2.7, h: 0.9, fontSize: 13, color: MUTED, valign: "top" });
+    T(s, b, { x, y: 3.75, w: 3.0, h: 0.9, fontSize: 13, fit: "none", wrap: false, color: MUTED, valign: "top" });
   });
   s.addNotes("수업 목표는 세 가지입니다. 정확한 해석과 적확한 독해, 고난도 문장까지 문장분석, 그리고 논리적 글읽기를 통한 문제풀이입니다.");
 }
