@@ -41,6 +41,7 @@ www.real-englishjy.co.kr 의 원본 저장소. 맥북 2대, 맥 1대, 윈도우 
   - `grammar.html` 시간표에는 요일만 있고 학원별 개강·종강일은 아직 없다. `index.html`의 팝업·수업 안내에는 대치메카 반만 있다(이재,영어·새움 A to Z 반은 미게시).
   - 세 학원 통합 카톡 포스터(1080×2600, 주소·수강료 없음)는 Claude 디자인 아티팩트 "A to Z 문법특강 통합 홍보물"에 있다(`promo/`에 원본 없음). 내용을 바꾸면 이 정보와 포스터를 함께 고친다.
 - 이미지는 저장소 최상위에, PDF 자료는 `materials/`에 둔다. PDF 링크는 한글 파일명을 URL 인코딩해서 건다.
+- **자료실 비공개 (2026-12-17 사용자 요청)**: `materials/`는 `.vercelignore`로 배포에서 뺐다. PDF 주소로 직접 열면 404가 난다. 자료실을 다시 열 때 PDF는 로그인 확인을 거치는 곳(예: Firebase Storage)에 올리고, `materials/`를 `.vercelignore`에서 다시 빼지 않는다(주소만 알면 누구나 열리기 때문).
 - `promo/`는 홍보물 작업 폴더다(배포 제외). 행사마다 폴더를 하나 두고 HTML로 디자인한 뒤 `promo/render.ps1`로 뽑는다(A4는 `pdf`, 카톡용은 `png 1080 1350`). 첫 결과물: `dcs-winter-2027/`(대치에스 겨울 Half Grammar 특강 A4 전단지·카톡 이미지). 한글 글꼴은 `promo/assets/fonts/`의 고정 굵기 Noto Sans KR을 쓴다(웹폰트·가변 글꼴은 PDF에서 Type3로 들어가 글씨가 번져 보임). 이 폴더는 용량 때문에 올리지 않으므로, 없으면 `pip install fonttools` 후 `python -m fontTools.varLib.instancer C:/Windows/Fonts/NotoSansKR-VF.ttf wght=700 --static -o promo/assets/fonts/NotoSansKR-700.ttf`처럼 400·500·700·900을 만든다. 카톡용 PNG는 배율 2로 뽑는다. 유튜브 썸네일은 `png 1280 720 1`로 뽑는다(예: `winter-grammar-seminar-2027/thumbnail.html`). 썸네일에는 영상 캡처를 쓴다(사용자 선택: 유튜브 `maxresdefault.jpg`에서 강사 부분을 잘라 오른쪽에 넣음). 캐리커처가 필요하면 검은 배경을 뺀 `promo/assets/jay-cari-cutout.png`를 쓴다. 완성한 홍보물은 학원별 구글 드라이브 폴더(`내 드라이브(neverthelessjy@gmail.com)` 아래)에 저장한다: 대치에스는 `12.DCS 휘경` 최상위(사용자 지정), 새움학원은 `18.새움학원/ECT`. 두 학원에 걸친 홍보물(예: 겨울 문법특강 설명회 썸네일)은 두 곳 모두에 넣는다. 윈도우 데스크탑에서는 Drive 커넥터가 다른 계정(eyouenglish)에 연결돼 있으므로, 동기화 폴더 `C:\Users\nevertheless\내 드라이브(neverthelessjy@gmail.com)\`에 파일을 복사해 저장한다.
 - **구독해 주차 표지**: 기준은 아티팩트 "구독해 수업 표지 디자인"의 1a 시안이다(크림 바탕, 주아 글꼴, 구·독·해 세로 배치, 앞·뒷면 2쪽, 이재영어 × 새움학원 로고). 워크북 안의 "Logical Thinking 3.0" 쪽은 구독해 표지가 아니다. 주차마다 틀은 그대로 두고 강조색과 바탕만 조금 바꾼다(사용자 결정): 4주차는 빨강 `#b8341f`·`#f6f3ec`, 5주차는 청록 `#1f6b62`·`#f2f3ee`, 6주차는 보라 `#6b3a78`·`#f4f1f4`, 7주차는 주황 `#c0612b`·`#f7f1ea`. 원본은 `promo/gudokhae-cover/week07.html`(주차마다 파일 하나), 완성 PDF는 `pdf-work/output/`에 둔다.
 - `pdf-work/`는 PDF 재디자인 작업 폴더다(배포 제외). 원본은 `originals/`, 새로 조판한 완성본은 `output/`. 완성본을 자료실에 올릴 때만 `materials/`로 옮긴다.
@@ -75,6 +76,8 @@ www.real-englishjy.co.kr 의 원본 저장소. 맥북 2대, 맥 1대, 윈도우 
 
 ## 진행 중인 작업
 
+
+- **브랜치 `preview/자료실-비공개-댓글보안` (2026-12-17, 사용자 승인 대기)**: ① 자료실 전체 비공개 스위치 `DATA_CLOSED = true`(관리자만 목록이 보이고 수강생에게는 `#dataClosed` 안내). ② 반 게시판·설명회 댓글·Q&A·공지 제목을 `esc()`로 바꿔 넣어 스크립트 삽입을 막고, 작성자 이메일은 `maskEmail()`로 앞 두 글자만 보인다(관리자는 전체). 사용자가 "고" 하면 `main`에 합치고 브랜치를 지운다.
 
 - **경희고2 2학기 기말 시험 대비 자료 (2026-12-13 완성, 사용자 검수 대기)**: 드라이브 `04.내신자료\학교별자료\02.고등부\경희고\2026년_2학년\04.26.2학기 기말고사\` 폴더.
   - `2026년 경희고 2학년 2학기 기말고사 교과서 변형(.pdf/.hwp, 해설 포함)`: `변형문제 출제 메모.md`대로 지문 12개·21문항.
