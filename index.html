@@ -3240,7 +3240,15 @@
       <button onclick="recheckApproval()">승인 여부 다시 확인</button>
     </div>
 
+    <!-- 자료실 비공개: DATA_CLOSED가 true이면 관리자를 뺀 모든 수강생에게 이 안내만 보인다 -->
+    <div id="dataClosed" class="login-required-msg" style="display:none;">
+      <div class="icon">🔒</div>
+      <h3>자료실 비공개 중입니다</h3>
+      <p>현재 자료실 자료를 공개하지 않고 있습니다.<br>자료가 다시 열리면 공지사항으로 안내하겠습니다.</p>
+    </div>
+
     <div id="dataLoggedIn" style="display:none;">
+      <div id="dataClosedAdminNote" style="display:none;margin-bottom:20px;padding:12px 16px;border:1px solid #e05;border-radius:4px;color:#f6a;font-size:0.85rem;">🔒 자료실 비공개 중: 수강생에게는 자료가 보이지 않습니다(관리자만 보임). 다시 열려면 스크립트의 DATA_CLOSED를 false로 바꿉니다.</div>
 
       <!-- 관리자 코드 관리 패널 -->
       <div id="adminCodePanel" style="display:none;margin-bottom:32px;padding:24px;border:1px solid var(--gold);border-radius:4px;background:rgba(201,168,76,0.05);">
@@ -4152,6 +4160,19 @@
   };
 
   const ADMIN_EMAIL = 'kfbs7jy@naver.com';
+
+  // ── 댓글·게시글 보안 ──
+  // 사용자가 쓴 글은 HTML로 해석되지 않게 바꿔서 넣는다(스크립트 삽입 방지).
+  function esc(v) {
+    return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  // 작성자 이메일은 앞 두 글자만 보인다(관리자에게는 전체가 보인다).
+  function maskEmail(email) {
+    if (!email) return '';
+    if (window._isAdmin) return email;
+    const id = String(email).split('@')[0];
+    return id.slice(0, 2) + '***';
+  }
   let currentUser = null;
   let currentClassId = null;
   let currentPostId = null;
@@ -4205,14 +4226,21 @@
   });
 
   // ── 자료실 표시 제어 ──
+  // 자료실 전체 비공개 스위치(2026-12-17 사용자 요청). 다시 열 때 false로 바꾼다.
+  const DATA_CLOSED = true;
   function showDataSection(approved, userData, pending) {
     const loggedOut = document.getElementById('dataLoggedOut');
     const loggedIn = document.getElementById('dataLoggedIn');
     const noAccess = document.getElementById('dataNoAccess');
     const pendingEl = document.getElementById('dataPending');
-    const show = el => [loggedOut, loggedIn, noAccess, pendingEl].forEach(x => { x.style.display = x === el ? 'block' : 'none'; });
+    const closedEl = document.getElementById('dataClosed');
+    const show = el => [loggedOut, loggedIn, noAccess, pendingEl, closedEl].forEach(x => { x.style.display = x === el ? 'block' : 'none'; });
+    const adminNote = document.getElementById('dataClosedAdminNote');
+    if (adminNote) adminNote.style.display = (DATA_CLOSED && window._isAdmin) ? 'block' : 'none';
     if (!currentUser) {
       show(loggedOut);
+    } else if (approved && DATA_CLOSED && !window._isAdmin) {
+      show(closedEl);
     } else if (approved) {
       show(loggedIn);
       renderAcademyTabs(userData);
@@ -4788,8 +4816,8 @@
         el.className = 'post-item';
         const newBadge = isNewPost(data.createdAt) ? ' <span class="new-badge">NEW</span>' : '';
         el.innerHTML = `
-          <div class="post-item-title">${data.title}${newBadge}</div>
-          <div class="post-item-meta">${data.authorEmail || ''} · ${date}</div>
+          <div class="post-item-title">${esc(data.title)}${newBadge}</div>
+          <div class="post-item-meta">${esc(maskEmail(data.authorEmail))} · ${date}</div>
         `;
         el.onclick = () => openPost(d.id, data);
         postList.appendChild(el);
@@ -4809,7 +4837,7 @@
     document.getElementById('postDetail').classList.add('show');
     document.getElementById('detailTitle').textContent = data.title;
     const date = data.createdAt ? new Date(data.createdAt.seconds * 1000).toLocaleDateString('ko-KR') : '';
-    document.getElementById('detailMeta').textContent = `${data.authorEmail || ''} · ${date}`;
+    document.getElementById('detailMeta').textContent = `${maskEmail(data.authorEmail)} · ${date}`;
     document.getElementById('detailBody').textContent = data.body;
     // 수정 버튼: 본인 글 또는 어드민만 표시
     const editBtn = document.getElementById('editPostBtn');
@@ -4920,8 +4948,8 @@
         const el = document.createElement('div');
         el.className = 'comment-item';
         el.innerHTML = `
-          <div class="comment-author">${data.authorEmail || '익명'} · ${date}</div>
-          <div class="comment-body">${data.body}</div>
+          <div class="comment-author">${esc(maskEmail(data.authorEmail) || '익명')} · ${date}</div>
+          <div class="comment-body">${esc(data.body)}</div>
         `;
         list.appendChild(el);
       });
@@ -4986,16 +5014,16 @@
       <div class="video-responsive">
         <iframe
           src="https://www.youtube.com/embed/${data.videoId}"
-          title="${data.title}"
+          title="${esc(data.title)}"
           frameborder="0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowfullscreen>
         </iframe>
       </div>
       <div class="seminar-card-body">
-        <div class="seminar-card-title">${data.title}</div>
+        <div class="seminar-card-title">${esc(data.title)}</div>
         ${date ? `<div class="seminar-card-date">${date}</div>` : ''}
-        <div class="seminar-card-desc">${data.desc || ''}</div>
+        <div class="seminar-card-desc">${esc(data.desc)}</div>
         <div class="seminar-comment-section">
           <div class="seminar-comment-title">COMMENTS</div>
           <div class="seminar-comment-list" id="scl-${data.id}">
@@ -5032,8 +5060,8 @@
         const el = document.createElement('div');
         el.className = 'seminar-comment-item';
         el.innerHTML = `
-          <div class="seminar-comment-author">${c.authorEmail || '익명'} · ${cdate}</div>
-          <div class="seminar-comment-body">${c.body}</div>
+          <div class="seminar-comment-author">${esc(maskEmail(c.authorEmail) || '익명')} · ${cdate}</div>
+          <div class="seminar-comment-body">${esc(c.body)}</div>
         `;
         list.appendChild(el);
       });
@@ -5097,9 +5125,9 @@
     if (!comments || comments.length === 0) return '';
     return comments.map((c, i) => `
       <div class="qa-comment-item">
-        <span class="qa-comment-nick ${c.isTeacher ? 'teacher' : 'student'}">${c.isTeacher ? '👨‍🏫 선생님' : (c.nick || '익명')}</span>
+        <span class="qa-comment-nick ${c.isTeacher ? 'teacher' : 'student'}">${c.isTeacher ? '👨‍🏫 선생님' : esc(c.nick || '익명')}</span>
         <span class="qa-comment-time">${qaTimeStr(c.createdAt)}</span>
-        <div class="qa-comment-text">${c.text.replace(/</g,'&lt;')}</div>
+        <div class="qa-comment-text">${esc(c.text)}</div>
       </div>
     `).join('');
   }
@@ -5111,12 +5139,12 @@
       <div class="qa-card" id="qa-card-${postId}">
         <div class="qa-card-header">
           <div>
-            <span class="qa-card-nick">${data.nick || '익명'}</span>
+            <span class="qa-card-nick">${esc(data.nick || '익명')}</span>
             <span class="qa-card-meta">${qaTimeStr(data.createdAt)}</span>
           </div>
           ${isAdmin ? `<button class="qa-delete-btn" onclick="deleteQaPost('${postId}')">삭제</button>` : ''}
         </div>
-        <div class="qa-card-body">${data.content.replace(/</g,'&lt;')}</div>
+        <div class="qa-card-body">${esc(data.content)}</div>
         <div class="qa-comment-area">
           <div id="qa-comments-${postId}">${renderQaComments(comments, postId)}</div>
           ${isAdmin ? `
@@ -5221,13 +5249,13 @@
         const isNew = diffDays <= 3;
         const dateStr = date.toLocaleDateString('ko-KR', { year:'numeric', month:'2-digit', day:'2-digit' }).replace(/\. /g,'.').replace('.','');
         const adminBtns = window._isAdmin
-          ? `<button onclick="editNotice('${d.id}', this)" data-title="${data.title.replace(/"/g,'&quot;')}" style="background:none;border:none;color:var(--gray);cursor:pointer;font-size:0.8rem;padding:2px 6px;margin-left:8px;">✏️</button><button onclick="deleteNotice('${d.id}')" style="background:none;border:none;color:var(--gray);cursor:pointer;font-size:0.8rem;padding:2px 6px;">✕</button>`
+          ? `<button onclick="editNotice('${d.id}', this)" data-title="${esc(data.title)}" style="background:none;border:none;color:var(--gray);cursor:pointer;font-size:0.8rem;padding:2px 6px;margin-left:8px;">✏️</button><button onclick="deleteNotice('${d.id}')" style="background:none;border:none;color:var(--gray);cursor:pointer;font-size:0.8rem;padding:2px 6px;">✕</button>`
           : '';
         return `
         <div class="notice-item" id="notice-row-${d.id}">
           <div class="notice-left">
             ${isNew ? '<div class="notice-badge">NEW</div>' : ''}
-            <div class="notice-title" id="notice-title-${d.id}">${data.title}</div>
+            <div class="notice-title" id="notice-title-${d.id}">${esc(data.title)}</div>
             ${adminBtns}
           </div>
           <div class="notice-date">${dateStr}</div>
