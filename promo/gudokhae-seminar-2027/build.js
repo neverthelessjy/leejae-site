@@ -139,13 +139,13 @@ pres.addSection({ title: "수업 소개" });
 // ---------- 4. 두 반 비교 ----------
 pres.addSection({ title: "반 안내" });
 {
-  const s = content("반 안내", "TWO CLASSES", "같은 구문 커리큘럼, 다른 두 반");
+  const s = content("반 안내", "TWO CLASSES", "구문은 같고, 베이스가 다른 두 반");
   const rows = [
     ["수업", "금 PM 5:00 – 8:00", "일 PM 7:00 – 10:00"],
     ["클리닉", "일요일 PM 4:00", "금요일 PM 4:00"],
     ["기간", "12/18 – 2/26 · 10회", "12/20 – 2/28 · 10회"],
     ["휴강", "1월 1일", "2월 7일"],
-    ["독해 지문", "25·26년 고2 기출", "25·26년 고3 기출"],
+    ["베이스", "고2 베이스 · 고2 기출", "고3 베이스 · 고3 기출"],
     ["Mini TEST", "24·23년 고2 학평", "26·25년 고2 학평"],
   ];
   // 머리
@@ -158,14 +158,14 @@ pres.addSection({ title: "반 안내" });
   T(s, "“당연히! 수능도!”", { x: X0 + W0 + W1 + 0.25, y: 1.88, w: W1 - 0.5, h: 0.28, fontSize: 11, color: AMBER });
   rows.forEach((r, i) => {
     const y = 2.28 + i * 0.44;
-    const hi = r[0] === "독해 지문";
+    const hi = r[0] === "베이스";
     if (hi) s.addShape(pres.shapes.RECTANGLE, { x: X0, y, w: W0 + 2 * W1, h: 0.44, fill: { color: SOFT }, line: { color: SOFT }, objectName: "독해 지문 강조" });
     T(s, r[0], { x: X0 + 0.1, y, w: W0 - 0.1, h: 0.44, fontSize: 12, bold: true, color: MUTED, valign: "middle" });
     T(s, r[1], { x: X0 + W0 + 0.25, y, w: W1 - 0.3, h: 0.44, fontSize: 14, bold: hi, color: hi ? RED : INK, valign: "middle" });
     T(s, r[2], { x: X0 + W0 + W1 + 0.25, y, w: W1 - 0.3, h: 0.44, fontSize: 14, bold: hi, color: INK, valign: "middle" });
     s.addShape(pres.shapes.LINE, { x: X0, y: y + 0.44, w: W0 + 2 * W1, h: 0, line: { color: RULE, width: 0.75, dashType: "dash" }, objectName: "행 구분선 " + (i + 1) });
   });
-  s.addNotes("두 반은 구문 커리큘럼과 수업 구성이 같습니다. 가장 큰 차이는 독해 지문입니다. 금요일반은 25·26년 고2 기출, 일요일 Hyper반은 25·26년 고3 기출로 한 발 먼저 수능 수준을 경험합니다. 클리닉은 서로 다른 요일에 있어 결석 보충에도 활용할 수 있습니다.");
+  s.addNotes("두 반은 구문 커리큘럼과 수업 구성이 같습니다. 가장 큰 차이는 베이스입니다. 금요일반은 고2 베이스, 일요일 Hyper반은 고3 베이스입니다. 클리닉은 서로 다른 요일에 있어 결석 보충에도 활용할 수 있습니다.");
 }
 
 // ---------- 5. 커리큘럼 ----------
@@ -173,7 +173,7 @@ pres.addSection({ title: "커리큘럼" });
 {
   const s = content("커리큘럼", "CURRICULUM", "10회 커리큘럼 — 구문 먼저, 독해 뒤");
   const data = [
-    ["01", "12/18", "12/20", "해석쓰기 방법", "Orientation · 진단평가"],
+    ["01", "12/18", "12/20", "해석쓰기 방법", "Orientation"],
     ["02", "12/25", "12/27", "주어의 이해", "대의파악 1"],
     ["03", "1/08", "1/03", "목적어의 이해", "대의파악 2"],
     ["04", "1/15", "1/10", "보어의 이해", "함축의미추론"],
@@ -182,61 +182,49 @@ pres.addSection({ title: "커리큘럼" });
     ["07", "2/05", "1/31", "비교의 이해", "단락순서"],
     ["08", "2/12", "2/14", "가정법의 이해", "문장삽입"],
     ["09", "2/19", "2/21", "특수구문", "요약문완성"],
-    ["10", "2/26", "2/28", "—", "어휘·어법 · 26학년도 수능"],
+    ["10", "2/26", "2/28", "26학년도 수능", "어휘·어법"],
   ];
-  const hd = (t, fill, color) => ({ text: t, options: { bold: true, fill: { color: fill }, color, align: "center" } });
-  const rows = [[hd("회", PAPER, MUTED), hd("금", RED, WHITE), hd("일", NIGHT, AMBER), hd("구문", RED, WHITE), hd("독해", INK, PAPER)]];
+  const CW = 1.68, CH = 1.62, GAP = 0.15;
   data.forEach((r, i) => {
-    const last = i === data.length - 1;
-    rows.push([
-      { text: r[0], options: { bold: true, align: "center", color: last ? RED : INK, fontFace: "Georgia" } },
-      { text: r[1], options: { align: "center", color: MUTED } },
-      { text: r[2], options: { align: "center", color: MUTED } },
-      { text: r[3], options: { bold: true, color: r[3] === "—" ? RULE : RED } },
-      { text: r[4], options: { bold: true, color: INK } },
-    ]);
+    const x = 0.5 + (i % 5) * (CW + GAP), y = 1.42 + Math.floor(i / 5) * (CH + 0.18);
+    const last = i === 9;
+    const bg = last ? INK : WHITE, fg = last ? PAPER : INK, sub = last ? RULE : MUTED, gc = last ? AMBER : RED;
+    s.addShape(pres.shapes.RECTANGLE, { x, y, w: CW, h: CH, fill: { color: bg }, line: { color: last ? INK : RULE, width: 0.75 }, objectName: r[0] + "회 카드" });
+    T(s, r[0], { x: x + 0.14, y: y + 0.1, w: 0.8, h: 0.45, fontSize: 24, bold: true, color: last ? AMBER : INK, fontFace: "Georgia", valign: "middle" });
+    T(s, [{ text: "금 " + r[1], options: { breakLine: true } }, { text: "일 " + r[2] }],
+      { x: x + 0.8, y: y + 0.1, w: CW - 0.94, h: 0.45, fontSize: 10, color: sub, align: "right", valign: "middle" });
+    s.addShape(pres.shapes.LINE, { x: x + 0.14, y: y + 0.63, w: CW - 0.28, h: 0, line: { color: last ? sub : RULE, width: 0.75, dashType: "dash" }, objectName: r[0] + "회 구분선" });
+    T(s, last ? "실전" : "구문", { x: x + 0.14, y: y + 0.7, w: 1, h: 0.2, fontSize: 10, bold: true, color: sub });
+    T(s, r[3], { x: x + 0.14, y: y + 0.9, w: CW - 0.2, h: 0.28, fontSize: 13, bold: true, color: gc, valign: "middle" });
+    T(s, "독해", { x: x + 0.14, y: y + 1.17, w: 1, h: 0.2, fontSize: 10, bold: true, color: sub });
+    T(s, r[4], { x: x + 0.14, y: y + 1.37, w: CW - 0.2, h: 0.18, fontSize: 13, bold: true, color: fg, valign: "middle" });
   });
-  s.addTable(rows, {
-    x: 0.5, y: 1.38, w: 9, colW: [0.7, 1.0, 1.0, 2.7, 3.6], rowH: 0.31,
-    fontSize: 12, color: INK, fill: { color: PAPER }, valign: "middle", margin: [0, 0.08, 0, 0.08],
-    border: { type: "dash", pt: 0.75, color: RULE }, objectName: "커리큘럼 표",
-  });
-  s.addNotes("열 번의 수업은 구문 한 단원과 수능 독해 유형 하나를 짝지어 진행합니다. 날짜는 금요일반과 일요일반을 나란히 적었습니다. 마지막 10회는 어휘·어법과 26학년도 수능으로 실전 점검을 합니다.");
+  s.addNotes("열 번의 수업은 구문 한 단원과 수능 독해 유형 하나를 짝지어 진행합니다. 카드마다 금요일반과 일요일반 날짜를 함께 적었습니다. 마지막 10회는 어휘·어법과 26학년도 수능으로 실전 점검을 합니다.");
 }
 
-// ---------- 6. 단어·Mini TEST 로드맵 ----------
+// ---------- 6. 고2 베이스 vs 고3 베이스 ----------
 {
-  const s = content("커리큘럼", "ROADMAP", "단어와 Mini TEST, 10주 로드맵");
-  const X0 = 2.0, CW = 0.75; // 회차 칸 너비
-  for (let i = 0; i < 10; i++) {
-    T(s, String(i + 1).padStart(2, "0"), { x: X0 + i * CW, y: 1.45, w: CW, h: 0.3, fontSize: 12, bold: true, color: i === 9 ? RED : INK, align: "center", fontFace: "Georgia" });
-  }
-  s.addShape(pres.shapes.LINE, { x: X0, y: 1.8, w: 10 * CW, h: 0, line: { color: INK, width: 1.5 }, objectName: "회차 축" });
-  const lane = (label, y, bars, name) => {
-    T(s, label, { x: 0.5, y, w: 1.45, h: 0.55, fontSize: 12, bold: true, color: INK, valign: "middle" });
-    bars.forEach((b, k) => {
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: X0 + (b.from - 1) * CW + 0.04, y, w: (b.to - b.from + 1) * CW - 0.08, h: 0.55, rectRadius: 0.06, fill: { color: b.fill }, line: { color: b.fill }, objectName: name + " " + (k + 1) });
-      T(s, b.t, { x: X0 + (b.from - 1) * CW + 0.1, y, w: (b.to - b.from + 1) * CW - 0.2, h: 0.55, fontSize: 11.5, bold: true, color: b.tc, align: "center", valign: "middle" });
+  const s = content("커리큘럼", "BASE", "금요일은 고2 베이스, 일요일은 고3 베이스");
+  const panel = (x, o) => {
+    s.addShape(pres.shapes.RECTANGLE, { x, y: 1.42, w: 4.4, h: 2.85, fill: { color: o.fill }, line: { color: o.fill }, objectName: o.name + " 판" });
+    T(s, o.cls, { x: x + 0.35, y: 1.6, w: 3.7, h: 0.35, fontSize: 14, bold: true, color: o.sub });
+    T(s, [{ text: o.big, options: { fontSize: 60, bold: true, color: o.bigc } }, { text: "  BASE", options: { fontSize: 20, bold: true, color: o.fg, fontFace: "Georgia" } }],
+      { x: x + 0.3, y: 1.95, w: 3.9, h: 1.0, valign: "middle" });
+    o.rows.forEach(([k, v], j) => {
+      const y = 3.05 + j * 0.38;
+      s.addShape(pres.shapes.LINE, { x: x + 0.35, y, w: 3.7, h: 0, line: { color: o.sub, width: 0.75, dashType: "dash" }, objectName: o.name + " 줄 " + (j + 1) });
+      T(s, k, { x: x + 0.35, y, w: 1.15, h: 0.38, fontSize: 11, bold: true, color: o.sub, valign: "middle" });
+      T(s, v, { x: x + 1.5, y, w: 2.6, h: 0.38, fontSize: 14, bold: true, color: o.fg, valign: "middle" });
     });
   };
-  lane("해커스 보카 심화", 2.0, [
-    { from: 1, to: 1, t: "진단", fill: SOFT, tc: MUTED },
-    { from: 2, to: 6, t: "표제어 1 – 50", fill: RED, tc: WHITE },
-    { from: 7, to: 10, t: "동·반의어 포함 1 – 40", fill: INK, tc: PAPER },
-  ], "단어 막대");
-  lane("Mini TEST · 금", 2.75, [
-    { from: 2, to: 4, t: "24년 고2 학평", fill: SOFT, tc: INK },
-    { from: 5, to: 9, t: "23년 고2 학평", fill: SOFT, tc: INK },
-    { from: 10, to: 10, t: "수능", fill: RED, tc: WHITE },
-  ], "금요일 미니테스트");
-  lane("Mini TEST · 일", 3.5, [
-    { from: 2, to: 5, t: "26년 고2 학평", fill: NIGHT, tc: AMBER },
-    { from: 6, to: 9, t: "25년 고2 학평", fill: NIGHT, tc: AMBER },
-    { from: 10, to: 10, t: "수능", fill: AMBER, tc: NIGHT },
-  ], "일요일 미니테스트");
-  T(s, "10회차는 두 반 모두 26학년도 수능으로 실전 마무리합니다.",
-    { x: 0.5, y: 4.35, w: 9, h: 0.5, fontSize: 13, color: MUTED, valign: "middle" });
-  s.addNotes("단어는 해커스 보카 심화로 2~6회에 표제어 1~50, 7~10회에 동·반의어까지 1~40을 다시 돌립니다. Mini TEST는 금요일반이 24·23년, 일요일반이 26·25년 고2 학력평가 기출이고, 마지막 회차는 두 반 모두 26학년도 수능입니다.");
+  panel(0.5, { name: "금요일반", fill: RED, cls: "금요일 구·독·해", big: "고2", bigc: WHITE, fg: WHITE, sub: SOFT,
+    rows: [["독해 지문", "25·26년 고2 기출"], ["Mini TEST", "24·23년 고2 학평"], ["수업", "금 5–8시 · 클리닉 일 4시"]] });
+  panel(5.1, { name: "일요일반", fill: NIGHT, cls: "일요일 구·독·해 Hyper", big: "고3", bigc: AMBER, fg: PAPER, sub: RULE,
+    rows: [["독해 지문", "25·26년 고3 기출"], ["Mini TEST", "26·25년 고2 학평"], ["수업", "일 7–10시 · 클리닉 금 4시"]] });
+  s.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: 4.42, w: 9, h: 0.45, fill: { color: SOFT }, line: { color: SOFT }, objectName: "공통 안내" });
+  T(s, [{ text: "두 반 공통   ", options: { bold: true, color: RED } }, { text: "구문 커리큘럼 10회 · 해커스 보카 심화 · 10회차 26학년도 수능", options: { color: INK } }],
+    { x: 0.75, y: 4.42, w: 8.6, h: 0.45, fontSize: 13, valign: "middle" });
+  s.addNotes("두 반의 가장 큰 차이는 베이스입니다. 금요일반은 고2 베이스로 25·26년 고2 기출 지문을 읽고, 일요일 Hyper반은 고3 베이스로 25·26년 고3 기출 지문을 읽습니다. 구문 커리큘럼, 단어 교재, 마지막 회차 수능 점검은 두 반이 같습니다.");
 }
 
 // ---------- 7. 관리 프로그램 ----------
