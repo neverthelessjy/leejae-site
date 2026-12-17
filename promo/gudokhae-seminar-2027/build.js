@@ -139,7 +139,7 @@ pres.addSection({ title: "수업 소개" });
 // ---------- 4. 두 반 비교 ----------
 pres.addSection({ title: "반 안내" });
 {
-  const s = content("반 안내", "TWO CLASSES", "구문은 같고, 베이스가 다른 두 반");
+  const s = content("반 안내", "TWO CLASSES", "두 반 한눈에 보기");
   const rows = [
     ["수업", "금 PM 5:00 – 8:00", "일 PM 7:00 – 10:00"],
     ["클리닉", "일요일 PM 4:00", "금요일 PM 4:00"],
@@ -165,7 +165,7 @@ pres.addSection({ title: "반 안내" });
     T(s, r[2], { x: X0 + W0 + W1 + 0.25, y, w: W1 - 0.3, h: 0.44, fontSize: 14, bold: hi, color: INK, valign: "middle" });
     s.addShape(pres.shapes.LINE, { x: X0, y: y + 0.44, w: W0 + 2 * W1, h: 0, line: { color: RULE, width: 0.75, dashType: "dash" }, objectName: "행 구분선 " + (i + 1) });
   });
-  s.addNotes("두 반은 구문 커리큘럼과 수업 구성이 같습니다. 가장 큰 차이는 베이스입니다. 금요일반은 고2 베이스, 일요일 Hyper반은 고3 베이스입니다. 클리닉은 서로 다른 요일에 있어 결석 보충에도 활용할 수 있습니다.");
+  s.addNotes("금요일 구·독·해와 일요일 구·독·해 Hyper의 수업 시간, 클리닉, 기간, 휴강, 베이스, Mini TEST를 한 장에 정리했습니다.");
 }
 
 // ---------- 5. 커리큘럼 ----------
