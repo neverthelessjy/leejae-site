@@ -45,6 +45,7 @@ www.real-englishjy.co.kr 의 원본 저장소. 맥북 2대, 맥 1대, 윈도우 
 - `promo/`는 홍보물 작업 폴더다(배포 제외). 행사마다 폴더를 하나 두고 HTML로 디자인한 뒤 `promo/render.ps1`로 뽑는다(A4는 `pdf`, 카톡용은 `png 1080 1350`). 첫 결과물: `dcs-winter-2027/`(대치에스 겨울 Half Grammar 특강 A4 전단지·카톡 이미지). 한글 글꼴은 `promo/assets/fonts/`의 고정 굵기 Noto Sans KR을 쓴다(웹폰트·가변 글꼴은 PDF에서 Type3로 들어가 글씨가 번져 보임). 이 폴더는 용량 때문에 올리지 않으므로, 없으면 `pip install fonttools` 후 `python -m fontTools.varLib.instancer C:/Windows/Fonts/NotoSansKR-VF.ttf wght=700 --static -o promo/assets/fonts/NotoSansKR-700.ttf`처럼 400·500·700·900을 만든다. 카톡용 PNG는 배율 2로 뽑는다. 유튜브 썸네일은 `png 1280 720 1`로 뽑는다(예: `winter-grammar-seminar-2027/thumbnail.html`). 썸네일에는 영상 캡처를 쓴다(사용자 선택: 유튜브 `maxresdefault.jpg`에서 강사 부분을 잘라 오른쪽에 넣음). 캐리커처가 필요하면 검은 배경을 뺀 `promo/assets/jay-cari-cutout.png`를 쓴다. 이재,영어 로고를 검은 말풍선(흰 글씨)으로 넣을 때는 사용자가 준 원본을 배경만 투명하게 딴 `promo/assets/leejae-logo-bubble-black.png`를 쓴다(직접 원을 그려 만든 로고는 어색하다고 함). 완성한 홍보물은 학원별 구글 드라이브 폴더(`내 드라이브(neverthelessjy@gmail.com)` 아래)에 저장한다: 대치에스는 `12.DCS 휘경` 최상위(사용자 지정), 새움학원은 `18.새움학원/ECT`. 두 학원에 걸친 홍보물(예: 겨울 문법특강 설명회 썸네일)은 두 곳 모두에 넣는다. 윈도우 데스크탑에서는 Drive 커넥터가 다른 계정(eyouenglish)에 연결돼 있으므로, 동기화 폴더 `C:\Users\nevertheless\내 드라이브(neverthelessjy@gmail.com)\`에 파일을 복사해 저장한다.
 - **구독해 주차 표지**: 기준은 아티팩트 "구독해 수업 표지 디자인"의 1a 시안이다(크림 바탕, 주아 글꼴, 구·독·해 세로 배치, 앞·뒷면 2쪽, 이재영어 × 새움학원 로고). 워크북 안의 "Logical Thinking 3.0" 쪽은 구독해 표지가 아니다. 주차마다 틀은 그대로 두고 강조색과 바탕만 조금 바꾼다(사용자 결정): 4주차는 빨강 `#b8341f`·`#f6f3ec`, 5주차는 청록 `#1f6b62`·`#f2f3ee`, 6주차는 보라 `#6b3a78`·`#f4f1f4`, 7주차는 주황 `#c0612b`·`#f7f1ea`. 원본은 `promo/gudokhae-cover/week07.html`(주차마다 파일 하나), 완성 PDF는 `pdf-work/output/`에 둔다.
 - **대치에스 겨울 고2 구.독.해** (금 12/18·일 Hyper 12/20 개강): 금요일반은 고2 베이스, 일요일 Hyper반은 고3 베이스다(사용자 설명). 구문은 두 반 모두 1~9회 해석쓰기 방법·주어·목적어·보어·수식어·관계사·비교·가정법·특수구문(사용자 수정, 수업계획서와 다름). 홈페이지 팝업(`dcs-gudokhae-2027-v2`, 설명회 영상 zEfkPgu8AQI 버튼 포함)과 수업 안내 대치에스 블록에 올렸다(2026-12-18). 홍보물 원본 `promo/dcs-gudokhae-g2-2027/`(크림·빨강), `promo/dcs-gudokhae-hyper-g2-2027/`(차콜·주황), 설명회 PPT는 `promo/gudokhae-seminar-2027/build.js`를 고쳐 다시 만든다.
+- **대치에스 예비고1 고등 어법+독해** (금 PM 8–10 · 일 PM 4–7, 1·2월 겨울학기 7주 Syntax 2.0 + Logical Thinking, 경희고1 완성 로드맵): 수업 안내 카드(탭 "예비고1 어법 + 독해")·대치에스 팝업(`dcs-winter-2027-v3`, 예비고1 줄은 설명회 영상 c85DWpKvJEY 링크)·설명회 영상에 올렸다(2026-12-18). 겨울학기 개강일은 아직 모른다. 홍보물 원본 `promo/dcs-prehigh-2027/`(초록·노랑, 검은 말풍선 로고, 캐리커처 없음).
 - `pdf-work/`는 PDF 재디자인 작업 폴더다(배포 제외). 원본은 `originals/`, 새로 조판한 완성본은 `output/`. 완성본을 자료실에 올릴 때만 `materials/`로 옮긴다.
 - 파일이 크므로 전체를 읽지 말고 검색으로 위치를 찾아 필요한 부분만 읽는다.
 
@@ -77,7 +78,6 @@ www.real-englishjy.co.kr 의 원본 저장소. 맥북 2대, 맥 1대, 윈도우 
 
 ## 진행 중인 작업
 
-- **대치에스 예비고1 고등 어법+독해 (2026-12-18, 승인 대기)**: 브랜치 `preview/dcs-prehigh`에 수업 안내 카드(탭 "예비고1 어법 + 독해")·대치에스 팝업(`dcs-winter-2027-v3`, 예비고1 줄은 설명회 영상 c85DWpKvJEY 링크)·설명회 영상을 넣었다. 사용자가 승인하면 main에 합치고 브랜치를 지운다. 홍보물 원본 `promo/dcs-prehigh-2027/`(초록·노랑, 검은 말풍선 로고, 캐리커처 없음), 드라이브 `12.DCS 휘경`에 저장함. 금 PM 8–10 · 일 PM 4–7, 1·2월 겨울학기 7주(Syntax 2.0 + Logical Thinking).
 
 
 
