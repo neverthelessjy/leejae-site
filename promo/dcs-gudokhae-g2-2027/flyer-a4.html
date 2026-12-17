@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <title>대치에스 2027 겨울 고2 구독해 — A4</title>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
 <style>
   @page { size: 210mm 297mm; margin: 0; }
   html { zoom: 0.7352; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -11,82 +10,99 @@
   @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-500.ttf'); font-weight: 500; }
   @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-700.ttf'); font-weight: 700; }
   @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-900.ttf'); font-weight: 900; }
-  :root { --ink: #13213b; --ink2: #24385c; --y: #ffd43b; --y2: #fff6cc; --muted: #5d6b80; --line: #e2e7ef; --bg: #f6f7fa; }
+  :root { --paper: #f3efe6; --ink: #1c1b19; --red: #d23a2a; --muted: #6f6a60; --rule: #cfc8b8; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { width: 1080px; height: 1527px; overflow: hidden; font-family: 'NotoKR', sans-serif; color: var(--ink); background: #fff; display: flex; flex-direction: column; word-break: keep-all; }
-  .en { font-family: 'Montserrat', sans-serif; }
+  body { width: 1080px; height: 1527px; overflow: hidden; font-family: 'NotoKR', sans-serif; color: var(--ink); word-break: keep-all; position: relative; display: flex; flex-direction: column;
+    background: var(--paper); }
+  .serif { font-family: Georgia, 'Times New Roman', serif; }
 
-  .hero { position: relative; background: var(--ink); color: #fff; padding: 36px 64px 32px; overflow: hidden; flex-shrink: 0; }
-  .hero::before { content: ""; position: absolute; right: -120px; top: -120px; width: 520px; height: 520px; border-radius: 50%; border: 70px solid rgba(255,212,59,.10); }
-  .top { position: relative; display: flex; align-items: center; justify-content: space-between; }
-  .logos { display: flex; align-items: center; gap: 16px; background: #fff; padding: 10px 22px; border-radius: 14px; }
-  .logos .lj { height: 58px; display: block; }
-  .logos .x { font-size: 26px; color: #9aa6b8; }
-  .logos .dcs { height: 40px; border-radius: 6px; display: block; }
-  .season { font-size: 22px; font-weight: 800; letter-spacing: .3em; color: var(--y); }
-  .slogan { position: relative; margin-top: 28px; display: inline-block; background: var(--y); color: var(--ink); font-size: 34px; font-weight: 900; padding: 8px 24px; border-radius: 8px; }
-  .slogan span { font-family: 'Montserrat', sans-serif; font-weight: 800; }
-  h1 { position: relative; margin-top: 12px; font-size: 128px; font-weight: 900; line-height: 1; letter-spacing: -2px; }
-  h1 i { font-style: normal; color: var(--y); margin: 0 6px; }
-  .def { position: relative; margin-top: 10px; font-size: 34px; font-weight: 700; color: #dfe5ef; }
-  .def b { color: var(--y); font-weight: 900; }
-  .who { position: absolute; right: 64px; bottom: 36px; text-align: right; }
-  .who small { display: block; font-size: 22px; color: #aeb9cc; font-weight: 500; }
-  .who b { font-size: 40px; font-weight: 900; }
+  .exam { margin: 32px 60px 0; border-top: 6px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 14px 0 12px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .logos { display: flex; align-items: center; gap: 14px; }
+  .logos .lj { height: 52px; display: block; mix-blend-mode: multiply; }
+  .logos .x { font-size: 24px; color: var(--muted); }
+  .logos .dcs { height: 36px; border-radius: 5px; display: block; }
+  .exam .meta { text-align: right; font-size: 21px; font-weight: 700; line-height: 1.4; }
+  .exam .meta span { display: block; font-size: 18px; font-weight: 500; color: var(--muted); letter-spacing: .06em; }
 
-  .facts { display: grid; grid-template-columns: 1.15fr 1.2fr .8fr; margin: 24px 64px 0; border: 2px solid var(--line); border-radius: 16px; flex-shrink: 0; }
-  .fact { padding: 16px 24px; }
-  .fact + .fact { border-left: 2px solid var(--line); }
-  .fact dt { font-size: 21px; font-weight: 700; color: var(--muted); }
-  .fact dd { font-size: 30px; font-weight: 900; margin-top: 2px; line-height: 1.3; }
-  .fact dd span { display: block; font-size: 20px; font-weight: 500; color: var(--muted); }
+  .hero { position: relative; margin: 0 60px; padding: 24px 0 22px; flex-shrink: 0; border-bottom: 2px solid var(--ink); }
+  .stamp { position: absolute; right: 10px; top: 40px; transform: rotate(-7deg); border: 4px solid var(--red); color: var(--red); border-radius: 12px; padding: 10px 22px; text-align: center; font-weight: 900; font-size: 30px; line-height: 1.2; }
+  .stamp small { display: block; font-size: 18px; font-weight: 700; letter-spacing: .12em; }
+  .kicker { font-size: 28px; font-weight: 700; color: var(--muted); }
+  .kicker b { color: var(--red); }
+  h1 { font-size: 152px; font-weight: 900; line-height: 1; letter-spacing: -4px; margin-top: 6px; }
+  h1 .dot { color: var(--red); }
+  .def { font-size: 34px; font-weight: 700; margin-top: 10px; }
+  .def u { text-decoration: none; box-shadow: inset 0 -14px 0 rgba(210,58,42,.22); }
 
-  main { flex: 1; margin: 18px 64px 0; display: grid; grid-template-columns: 1fr 330px; gap: 26px; min-height: 0; }
-  .label { font-size: 20px; font-weight: 800; letter-spacing: .22em; color: var(--ink2); margin-bottom: 10px; }
+  .parse { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 12px; font-size: 34px; }
+  .parse .w { display: inline-flex; flex-direction: column; align-items: center; }
+  .parse .w > span { padding: 0 4px 4px; border-bottom: 3px solid var(--red); }
+  .parse .w.br > span::before { content: "["; color: var(--red); font-weight: 700; }
+  .parse .w.br > span::after { content: "]"; color: var(--red); font-weight: 700; }
+  .parse .w.pl > span { border-bottom-style: dashed; }
+  .parse .w i { font-style: normal; font-family: 'NotoKR'; font-size: 18px; font-weight: 900; color: var(--red); margin-top: 4px; }
+
+  .facts { margin: 0 60px; display: grid; grid-template-columns: 1fr 1.15fr .75fr; border-bottom: 2px solid var(--ink); flex-shrink: 0; }
+  .fact { padding: 16px 0 16px 22px; }
+  .fact:first-child { padding-left: 0; }
+  .fact + .fact { border-left: 1px solid var(--rule); }
+  .fact dt { font-size: 19px; font-weight: 700; color: var(--red); letter-spacing: .04em; }
+  .fact dd { font-size: 30px; font-weight: 900; line-height: 1.3; }
+  .fact dd span { display: block; font-size: 19px; font-weight: 500; color: var(--muted); }
+
+  main { flex: 1; margin: 20px 60px 0; display: grid; grid-template-columns: 1fr 300px; gap: 34px; min-height: 0; }
+  .sec { font-size: 20px; font-weight: 900; padding-bottom: 6px; border-bottom: 2px solid var(--ink); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .sec span { font-weight: 500; color: var(--muted); font-size: 17px; }
   .curri { list-style: none; }
-  .curri li { display: grid; grid-template-columns: 44px 76px 1fr; align-items: center; padding: 3px 0; border-bottom: 2px solid var(--line); }
-  .curri .n { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 24px; color: #c2cad6; }
-  .curri .d { font-size: 21px; font-weight: 700; color: var(--muted); }
-  .curri strong { font-size: 26px; font-weight: 900; }
-  .curri small { font-size: 20px; color: var(--muted); font-weight: 500; margin-left: 10px; }
-  .curri em { display: block; font-style: normal; font-size: 18px; color: #8a95a6; font-weight: 500; margin-top: 2px; }
-  .curri li.hi { background: var(--y2); border-radius: 8px; border-bottom-color: transparent; }
-  .curri li.hi .n { color: var(--ink); padding-left: 8px; }
+  .curri li { display: grid; grid-template-columns: 50px 74px 1fr; align-items: baseline; padding: 3px 0; border-bottom: 1px dashed var(--rule); }
+  .curri .n { font-variant-numeric: lining-nums; font-family: Georgia, serif; font-weight: 700; font-size: 26px; }
+  .curri .d { font-size: 20px; font-weight: 500; color: var(--muted); }
+  .curri strong { font-size: 25px; font-weight: 900; }
+  .curri small { font-size: 19px; color: var(--muted); font-weight: 500; margin-left: 10px; }
+  .curri em { display: block; font-style: normal; font-size: 17px; color: #8d877b; font-weight: 500; }
+  .curri li.hi strong { box-shadow: inset 0 -12px 0 rgba(210,58,42,.22); }
+  .curri li.hi .n { color: var(--red); }
 
-  aside { display: flex; flex-direction: column; gap: 12px; }
-  .box { background: var(--bg); border-radius: 16px; padding: 16px 20px; }
-  .box h3 { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
-  .box h3::before { content: ""; display: inline-block; width: 12px; height: 12px; background: var(--y); border: 2px solid var(--ink); border-radius: 3px; margin-right: 8px; vertical-align: 2px; }
-  .box ul { list-style: none; }
-  .box li { font-size: 20px; line-height: 1.4; font-weight: 500; padding-left: 16px; position: relative; margin-top: 4px; }
-  .box li::before { content: "·"; position: absolute; left: 2px; font-weight: 900; }
-  .box.dark { background: var(--ink); color: #fff; }
-  .box.dark h3::before { border-color: var(--y); }
+  aside { display: flex; flex-direction: column; gap: 18px; }
+  .note h3 { font-size: 20px; font-weight: 900; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+  .note ol { list-style: none; counter-reset: c; }
+  .note li { counter-increment: c; font-size: 20px; font-weight: 500; line-height: 1.4; padding: 7px 0 7px 32px; position: relative; border-bottom: 1px dashed var(--rule); }
+  .note li::before { content: counter(c); position: absolute; left: 0; top: 9px; width: 22px; height: 22px; border: 2px solid var(--red); border-radius: 50%; color: var(--red); font-size: 14px; font-weight: 900; text-align: center; line-height: 19px; }
+  .memo { background: var(--ink); color: var(--paper); padding: 16px 20px; border-radius: 4px; }
+  .memo h3 { font-size: 18px; font-weight: 700; color: #ff8a7a; letter-spacing: .08em; }
+  .memo p { font-size: 21px; font-weight: 700; line-height: 1.45; margin-top: 4px; }
 
-  .foot { flex-shrink: 0; margin-top: 0; background: var(--ink); color: #fff; padding: 22px 64px; display: flex; justify-content: space-between; align-items: center; }
+  .foot { flex-shrink: 0; margin: 14px 60px 32px; border-top: 6px solid var(--ink); padding-top: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
   .foot .q { font-size: 28px; font-weight: 900; }
-  .foot .q small { display: block; font-size: 20px; font-weight: 500; color: var(--y); margin-top: 2px; }
-  .phones { display: flex; gap: 44px; }
-  .phone small { display: block; font-size: 20px; color: #aeb9cc; font-weight: 700; }
-  .phone b { font-family: 'Montserrat', sans-serif; font-size: 38px; font-weight: 800; }
+  .foot .q small { display: block; font-size: 19px; font-weight: 700; color: var(--red); }
+  .phones { display: flex; gap: 40px; }
+  .phone small { display: block; font-size: 18px; color: var(--muted); font-weight: 700; }
+  .phone b { font-size: 38px; font-weight: 900; letter-spacing: -.5px; }
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="top">
-    <div class="logos">
-      <img class="lj" src="../assets/leejae-logo-navy.png" alt="이재,영어">
-      <span class="x">×</span>
-      <img class="dcs" src="../../DCS.jpeg" alt="대치에스학원">
-    </div>
-    <span class="season en">2027 WINTER · 고2</span>
+<header class="exam">
+  <div class="logos">
+    <img class="lj" src="../assets/leejae-logo-navy.png" alt="이재,영어">
+    <span class="x">×</span>
+    <img class="dcs" src="../../DCS.jpeg" alt="대치에스학원">
   </div>
-  <div class="slogan"><span>Winter.</span> 이제는 수능이다!</div>
-  <h1>구<i>·</i>독<i>·</i>해</h1>
-  <p class="def"><b>구</b>문과 <b>독</b>해의 <b>해</b>법</p>
-  <div class="who"><small>대치에스학원 겨울방학 정규</small><b>이재영 T.</b></div>
+  <div class="meta">2027 겨울방학 정규 · 고2<span>영어 영역 · 이재영 T.</span></div>
 </header>
+
+<section class="hero">
+  <div class="stamp"><small>WINTER</small>이제는<br>수능이다!</div>
+  <p class="kicker">고2 겨울, <b>문장</b>부터 다시 읽는다</p>
+  <h1>구<span class="dot">.</span>독<span class="dot">.</span>해</h1>
+  <p class="def"><u>구</u>문과 <u>독</u>해의 <u>해</u>법</p>
+  <div class="parse serif">
+    <span class="w"><span>Reading</span><i>S</i></span>
+    <span class="w pl br"><span>that starts from structure</span><i>수식어</i></span>
+    <span class="w"><span>solves</span><i>V</i></span>
+    <span class="w"><span>the passage.</span><i>O</i></span>
+  </div>
+</section>
 
 <dl class="facts">
   <div class="fact"><dt>개강 · 종강</dt><dd>12/18 – 2/26<span>총 10회 · 1월 1일 휴강</span></dd></div>
@@ -96,7 +112,7 @@
 
 <main>
   <div>
-    <div class="label en">CURRICULUM</div>
+    <div class="sec">CURRICULUM<span>유형 · 구문 · Mini TEST · 단어</span></div>
     <ol class="curri">
       <li><span class="n">01</span><span class="d">12/18</span><div><strong>Orientation</strong><small>진단평가</small><em>해석쓰기 방법 · 매 시간 단어 TEST 시작</em></div></li>
       <li><span class="n">02</span><span class="d">12/25</span><div><strong>대의파악 1</strong><small>주어의 이해</small><em>24.H2.10 Mini TEST · 해커스 1–10 (표제어)</em></div></li>
@@ -111,34 +127,31 @@
     </ol>
   </div>
   <aside>
-    <div class="box">
+    <div class="note">
       <h3>수업 목표</h3>
-      <ul>
+      <ol>
         <li>정확한 해석, 적확한 독해</li>
         <li>고난도 문장까지 문장분석</li>
         <li>논리적 글읽기로 문제풀이</li>
-      </ul>
+      </ol>
     </div>
-    <div class="box">
+    <div class="note">
       <h3>관리 프로그램</h3>
-      <ul>
-        <li>매주 학평 Mini TEST<br>성취도 분석</li>
-        <li>매주 해석쓰기 · 단어시험</li>
+      <ol>
+        <li>매주 Mini TEST 성취도 분석</li>
+        <li>해석쓰기 과제 · 단어시험</li>
         <li>24시간 톡방 질의응답</li>
-      </ul>
+      </ol>
     </div>
-    <div class="box dark">
+    <div class="memo">
       <h3>교재</h3>
-      <ul>
-        <li>독해 자체교재</li>
-        <li>해커스 보카 심화</li>
-      </ul>
+      <p>독해 자체교재<br>해커스 보카 심화</p>
     </div>
   </aside>
 </main>
 
 <footer class="foot">
-  <p class="q">상담 및 등록 문의<small>종강 후 3월 중간고사 내신대비로 연결</small></p>
+  <p class="q"><small>종강 후 3월 중간고사 내신대비로 연결</small>상담 및 등록 문의</p>
   <div class="phones">
     <div class="phone"><small>이재,영어</small><b>010.3475.0519</b></div>
     <div class="phone"><small>대치에스학원</small><b>02.2244.8878</b></div>
