@@ -24,19 +24,22 @@
   .top .dcs { height: 38px; border-radius: 5px; display: block; }
   .top .meta { margin-left: auto; text-align: right; font-size: 20px; font-weight: 700; color: var(--y); line-height: 1.35; }
   .top .meta span { display: block; font-size: 17px; font-weight: 500; color: #cfe0d8; }
-  .motto { position: relative; z-index: 2; margin-top: 20px; font-size: 36px; font-style: italic; color: var(--y); }
+  .motto { position: relative; z-index: 2; margin-top: 14px; font-size: 36px; font-style: italic; color: var(--y); }
   .motto small { display: block; font-family: 'NotoKR'; font-style: normal; font-size: 21px; color: #cfe0d8; margin-top: 4px; }
-  .kicker { position: relative; z-index: 2; margin-top: 18px; display: inline-block; background: var(--y); color: var(--g); font-size: 26px; font-weight: 900; padding: 4px 18px; border-radius: 6px; }
-  h1 { position: relative; z-index: 2; margin-top: 10px; font-size: 92px; font-weight: 900; line-height: 1.05; letter-spacing: -2px; }
+  .kicker { position: relative; z-index: 2; margin-top: 14px; display: inline-block; background: var(--y); color: var(--g); font-size: 26px; font-weight: 900; padding: 4px 18px; border-radius: 6px; }
+  h1 { position: relative; z-index: 2; margin-top: 8px; font-size: 136px; font-weight: 900; line-height: .98; letter-spacing: -4px; }
+  h1 span { display: block; }
+  h1 .r { text-align: right; margin-top: -18px; }
   h1 em { font-style: normal; color: var(--y); }
-  .sub { position: relative; z-index: 2; margin-top: 10px; font-size: 30px; font-weight: 700; color: #e4eee9; }
+  .sub { margin: 0; font-size: 30px; font-weight: 700; color: #e4eee9; }
   .cari { position: absolute; z-index: 3; right: 70px; bottom: -6px; height: 440px; }
-  .who { position: absolute; z-index: 4; right: 60px; bottom: 34px; text-align: right; }
+  .who { text-align: right; flex-shrink: 0; }
+  .row2 { position: relative; z-index: 2; margin-top: 4px; display: flex; justify-content: space-between; align-items: flex-end; }
   .who b { display: block; font-size: 40px; font-weight: 900; }
   .who span { font-size: 18px; color: #cfe0d8; }
 
   .facts { display: grid; grid-template-columns: 1.1fr 1.15fr .9fr; margin: 0 60px; border-bottom: 2px solid var(--g); flex-shrink: 0; }
-  .fact { padding: 18px 0 16px 22px; }
+  .fact { padding: 12px 0 12px 22px; }
   .fact:first-child { padding-left: 0; }
   .fact + .fact { border-left: 1px solid var(--rule); }
   .fact dt { font-size: 19px; font-weight: 700; color: var(--g2); }
@@ -46,13 +49,14 @@
   .points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 60px 0; flex-shrink: 0; }
   .pt { background: var(--mint); border-radius: 12px; padding: 10px 18px; }
   .pt b { font-family: Georgia, serif; font-size: 22px; color: var(--g2); }
-  .pt p { font-size: 22px; font-weight: 900; line-height: 1.3; margin-top: 2px; }
+  .pt { display: flex; gap: 10px; align-items: baseline; }
+  .pt p { font-size: 20px; font-weight: 900; line-height: 1.3; }
 
   main { flex: 1; margin: 16px 60px 0; display: grid; grid-template-columns: 1fr 268px; gap: 30px; min-height: 0; }
   .sec { font-size: 20px; font-weight: 900; color: var(--g); padding-bottom: 6px; border-bottom: 2px solid var(--g); display: flex; justify-content: space-between; align-items: baseline; }
   .sec span { font-size: 16px; font-weight: 500; color: var(--muted); }
   .curri { list-style: none; }
-  .curri li { display: grid; grid-template-columns: 56px 1fr 1fr; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px dashed var(--rule); }
+  .curri li { display: grid; grid-template-columns: 56px 1fr 1fr; gap: 10px; align-items: baseline; padding: 2px 0; border-bottom: 1px dashed var(--rule); }
   .curri li.head { padding: 8px 0 6px; border-bottom: 1px solid var(--g); }
   .curri li.head span { font-size: 16px; font-weight: 900; }
   .curri li.head .s { color: var(--g2); }
@@ -99,9 +103,8 @@
   </div>
   <p class="motto en">No one left alone<small>제 손을 잡은 단 한 아이도 혼자 남겨두지 않겠습니다.</small></p>
   <span class="kicker">경희고1 완성 로드맵</span>
-  <h1>고등 <em>어법</em><br>+ <em>독해</em></h1>
-  <p class="sub">12월, 그리고 1월과 2월 — 고1 개강!</p>
-  <div class="who"><b>이재영 T.</b><span>010.3475.0519</span></div>
+  <h1><span>고등 <em>어법</em></span><span class="r">+ <em>독해</em></span></h1>
+  <div class="row2"><p class="sub">12월, 그리고 1월과 2월 — 고1 개강!</p><div class="who"><b>이재영 T.</b><span>010.3475.0519</span></div></div>
 </header>
 
 <dl class="facts">
@@ -111,9 +114,9 @@
 </dl>
 
 <div class="points">
-  <div class="pt"><b>01</b><p>내신 최고 전문가<br>이재영 T.</p></div>
-  <div class="pt"><b>02</b><p>학교 특성을 알고<br>만들어낸 자료</p></div>
-  <div class="pt"><b>03</b><p>체계적인 커리큘럼과<br>관리</p></div>
+  <div class="pt"><b>01</b><p>내신 최고 전문가 이재영 T.</p></div>
+  <div class="pt"><b>02</b><p>학교 특성을 알고 만든 자료</p></div>
+  <div class="pt"><b>03</b><p>체계적인 커리큘럼과 관리</p></div>
 </div>
 
 <main>
@@ -144,9 +147,9 @@
       <ul>
         <li>꼼꼼 단어시험 관리</li>
         <li>주 1회 모의고사 ·<br>Mini TEST 오답관리</li>
+        <li><b>4대 영역 통합관리</b><br>문법·독해·단어·듣기</li>
       </ul>
     </div>
-    <div class="note">문법 · 독해 · 단어 · 듣기<br><b>4대 영역 통합관리</b></div>
   </aside>
 </main>
 
