@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>대치에스 2027 예비고1 고등 어법+독해 — 카톡용</title>
+<style>
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-400.ttf'); font-weight: 400; }
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-500.ttf'); font-weight: 500; }
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-700.ttf'); font-weight: 700; }
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-900.ttf'); font-weight: 900; }
+  :root { --g: #1d4a3b; --g2: #2f6b55; --mint: #e7f0ea; --y: #f4d35e; --ink: #17211d; --muted: #5f6f68; --rule: #d3ddd7; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { width: 1080px; height: 1350px; overflow: hidden; font-family: 'NotoKR', sans-serif; color: var(--ink); background: #fff; word-break: keep-all; display: flex; flex-direction: column; }
+  .en { font-family: Georgia, 'Times New Roman', serif; }
+
+  .hero { position: relative; background: var(--g); color: #fff; padding: 32px 60px 28px; flex-shrink: 0; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -90px; bottom: -160px; width: 520px; height: 520px; border-radius: 50%; background: var(--g2); opacity: .55; }
+  .top { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; }
+  .top .lj { height: 66px; display: block; }
+  .top .x { font-size: 24px; color: #a9c4b8; }
+  .top .dcs { height: 38px; border-radius: 5px; display: block; }
+  .top .meta { margin-left: auto; text-align: right; font-size: 20px; font-weight: 700; color: var(--y); line-height: 1.35; }
+  .top .meta span { display: block; font-size: 17px; font-weight: 500; color: #cfe0d8; }
+  .motto { position: relative; z-index: 2; margin-top: 20px; font-size: 36px; font-style: italic; color: var(--y); }
+  .motto small { display: block; font-family: 'NotoKR'; font-style: normal; font-size: 21px; color: #cfe0d8; margin-top: 4px; }
+  .kicker { position: relative; z-index: 2; margin-top: 18px; display: inline-block; background: var(--y); color: var(--g); font-size: 26px; font-weight: 900; padding: 4px 18px; border-radius: 6px; }
+  h1 { position: relative; z-index: 2; margin-top: 10px; font-size: 92px; font-weight: 900; line-height: 1.05; letter-spacing: -2px; }
+  h1 em { font-style: normal; color: var(--y); }
+  .sub { position: relative; z-index: 2; margin-top: 10px; font-size: 30px; font-weight: 700; color: #e4eee9; }
+  .cari { position: absolute; z-index: 3; right: 70px; bottom: -6px; height: 440px; }
+  .who { position: absolute; z-index: 4; right: 250px; bottom: 40px; text-align: right; }
+  .who b { display: block; font-size: 40px; font-weight: 900; }
+  .who span { font-size: 18px; color: #cfe0d8; }
+
+  .facts { display: grid; grid-template-columns: 1.1fr 1.15fr .9fr; margin: 0 60px; border-bottom: 2px solid var(--g); flex-shrink: 0; }
+  .fact { padding: 18px 0 16px 22px; }
+  .fact:first-child { padding-left: 0; }
+  .fact + .fact { border-left: 1px solid var(--rule); }
+  .fact dt { font-size: 19px; font-weight: 700; color: var(--g2); }
+  .fact dd { font-size: 29px; font-weight: 900; line-height: 1.3; }
+  .fact dd span { display: block; font-size: 19px; font-weight: 500; color: var(--muted); }
+
+  .points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 60px 0; flex-shrink: 0; }
+  .pt { background: var(--mint); border-radius: 12px; padding: 10px 18px; }
+  .pt b { font-family: Georgia, serif; font-size: 22px; color: var(--g2); }
+  .pt p { font-size: 22px; font-weight: 900; line-height: 1.3; margin-top: 2px; }
+
+  main { flex: 1; margin: 16px 60px 0; display: grid; grid-template-columns: 1fr 268px; gap: 30px; min-height: 0; }
+  .sec { font-size: 20px; font-weight: 900; color: var(--g); padding-bottom: 6px; border-bottom: 2px solid var(--g); display: flex; justify-content: space-between; align-items: baseline; }
+  .sec span { font-size: 16px; font-weight: 500; color: var(--muted); }
+  .curri { list-style: none; }
+  .curri li { display: grid; grid-template-columns: 56px 1fr 1fr; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px dashed var(--rule); }
+  .curri li.head { padding: 8px 0 6px; border-bottom: 1px solid var(--g); }
+  .curri li.head span { font-size: 16px; font-weight: 900; }
+  .curri li.head .s { color: var(--g2); }
+  .curri .n { font-family: Georgia, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 21px; color: var(--g2); }
+  .curri .s { font-size: 21px; font-weight: 900; }
+  .curri .r { font-size: 20px; font-weight: 500; }
+
+  aside { display: flex; flex-direction: column; gap: 14px; }
+  .box h3 { font-size: 20px; font-weight: 900; color: var(--g); padding-bottom: 6px; border-bottom: 2px solid var(--g); }
+  .box ul { list-style: none; }
+  .box li { font-size: 19px; font-weight: 500; line-height: 1.35; padding: 7px 0; border-bottom: 1px dashed var(--rule); }
+  .box li b { color: var(--g2); font-weight: 900; }
+  .note { background: var(--g); color: #fff; border-radius: 10px; padding: 14px 18px; font-size: 19px; font-weight: 700; line-height: 1.45; }
+  .note b { color: var(--y); }
+
+  .foot { flex-shrink: 0; margin: 14px 60px 28px; border-top: 4px solid var(--g); padding-top: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .foot .q { font-size: 28px; font-weight: 900; color: var(--g); }
+  .foot .q small { display: block; font-size: 18px; font-weight: 700; color: var(--g2); }
+  .phones { display: flex; gap: 40px; }
+  .phone small { display: block; font-size: 18px; color: var(--muted); font-weight: 700; }
+  .phone b { font-size: 38px; font-weight: 900; letter-spacing: -.5px; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="top">
+    <img class="lj" src="../assets/leejae-logo-bubble-white.png" alt="이재,영어">
+    <span class="x">×</span>
+    <img class="dcs" src="../../DCS.jpeg" alt="대치에스학원">
+    <div class="meta">2027 예비고1 · 주 2회<span>대치에스학원 휘경캠퍼스</span></div>
+  </div>
+  <p class="motto en">No one left alone<small>제 손을 잡은 단 한 아이도 혼자 남겨두지 않겠습니다.</small></p>
+  <span class="kicker">경희고1 완성 로드맵</span>
+  <h1>고등 <em>어법</em><br>+ <em>독해</em></h1>
+  <p class="sub">12월, 그리고 1월과 2월 — 고1 개강!</p>
+  <img class="cari" src="../assets/jay-cari-cutout.png" alt="">
+  <div class="who"><b>이재영 T.</b><span>010.3475.0519</span></div>
+</header>
+
+<dl class="facts">
+  <div class="fact"><dt>수업 시간</dt><dd>금 PM 8:00 – 10:00<span>+ 일 PM 4:00 – 7:00</span></dd></div>
+  <div class="fact"><dt>기간</dt><dd>12월 진행 중<span>→ 1·2월 겨울학기 7주 · 3월 내신 연계</span></dd></div>
+  <div class="fact"><dt>대상</dt><dd>2027 고1<span>예비고1 · 경희고 대비</span></dd></div>
+</dl>
+
+<div class="points">
+  <div class="pt"><b>01</b><p>내신 최고 전문가<br>이재영 T.</p></div>
+  <div class="pt"><b>02</b><p>학교 특성을 알고<br>만들어낸 자료</p></div>
+  <div class="pt"><b>03</b><p>체계적인 커리큘럼과<br>관리</p></div>
+</div>
+
+<main>
+  <div>
+    <div class="sec">1·2월 겨울학기 CURRICULUM<span>매 시간 단어시험 · Mini TEST</span></div>
+    <ol class="curri">
+      <li class="head"><span>주차</span><span class="s">문법 · Syntax 2.0</span><span>독해 · Logical Thinking</span></li>
+      <li><span class="n">01</span><span class="s">주어찾기</span><span class="r">큰그림 그리기 Ⅰ</span></li>
+      <li><span class="n">02</span><span class="s">접속사의 이해</span><span class="r">큰그림 그리기 Ⅱ</span></li>
+      <li><span class="n">03</span><span class="s">관계사의 이해</span><span class="r">논리적 글 읽기 Ⅰ</span></li>
+      <li><span class="n">04</span><span class="s">준동사의 이해</span><span class="r">논리적 글 읽기 Ⅱ</span></li>
+      <li><span class="n">05</span><span class="s">가정법의 이해</span><span class="r">논리적 글 읽기 Ⅲ</span></li>
+      <li><span class="n">06</span><span class="s">형용사·부사·비교</span><span class="r">세부내용 파악하기 Ⅰ</span></li>
+      <li><span class="n">07</span><span class="s">대명사의 이해</span><span class="r">세부내용 파악하기 Ⅱ</span></li>
+    </ol>
+  </div>
+  <aside>
+    <div class="box">
+      <h3>교재</h3>
+      <ul>
+        <li><b>문법</b> Syntax series</li>
+        <li><b>독해</b> Logical Thinking</li>
+        <li><b>어휘</b> 해커스 수능필수</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>관리</h3>
+      <ul>
+        <li>꼼꼼 단어시험 관리</li>
+        <li>주 1회 모의고사 ·<br>Mini TEST 오답관리</li>
+      </ul>
+    </div>
+    <div class="note">문법 · 독해 · 단어 · 듣기<br><b>4대 영역 통합관리</b></div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p class="q"><small>1·2월 겨울학기 → 3월 학교별 내신 연계</small>상담 및 등록 문의</p>
+  <div class="phones">
+    <div class="phone"><small>이재,영어</small><b>010.3475.0519</b></div>
+    <div class="phone"><small>대치에스학원</small><b>02.2244.8878</b></div>
+  </div>
+</footer>
+
+</body>
+</html>
