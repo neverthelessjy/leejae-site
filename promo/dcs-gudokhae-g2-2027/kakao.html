@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>대치에스 2027 겨울 고2 구독해 — 카톡용</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-400.ttf'); font-weight: 400; }
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-500.ttf'); font-weight: 500; }
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-700.ttf'); font-weight: 700; }
+  @font-face { font-family: 'NotoKR'; src: url('../assets/fonts/NotoSansKR-900.ttf'); font-weight: 900; }
+  :root { --ink: #13213b; --ink2: #24385c; --y: #ffd43b; --y2: #fff6cc; --muted: #5d6b80; --line: #e2e7ef; --bg: #f6f7fa; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1080px; height: 1350px; overflow: hidden; font-family: 'NotoKR', sans-serif; color: var(--ink); background: #fff; display: flex; flex-direction: column; word-break: keep-all; }
+  .en { font-family: 'Montserrat', sans-serif; }
+
+  .hero { position: relative; background: var(--ink); color: #fff; padding: 36px 64px 32px; overflow: hidden; flex-shrink: 0; }
+  .hero::before { content: ""; position: absolute; right: -120px; top: -120px; width: 520px; height: 520px; border-radius: 50%; border: 70px solid rgba(255,212,59,.10); }
+  .top { position: relative; display: flex; align-items: center; justify-content: space-between; }
+  .logos { display: flex; align-items: center; gap: 16px; background: #fff; padding: 10px 22px; border-radius: 14px; }
+  .logos .lj { height: 58px; display: block; }
+  .logos .x { font-size: 26px; color: #9aa6b8; }
+  .logos .dcs { height: 40px; border-radius: 6px; display: block; }
+  .season { font-size: 22px; font-weight: 800; letter-spacing: .3em; color: var(--y); }
+  .slogan { position: relative; margin-top: 28px; display: inline-block; background: var(--y); color: var(--ink); font-size: 34px; font-weight: 900; padding: 8px 24px; border-radius: 8px; }
+  .slogan span { font-family: 'Montserrat', sans-serif; font-weight: 800; }
+  h1 { position: relative; margin-top: 12px; font-size: 128px; font-weight: 900; line-height: 1; letter-spacing: -2px; }
+  h1 i { font-style: normal; color: var(--y); margin: 0 6px; }
+  .def { position: relative; margin-top: 10px; font-size: 34px; font-weight: 700; color: #dfe5ef; }
+  .def b { color: var(--y); font-weight: 900; }
+  .who { position: absolute; right: 64px; bottom: 36px; text-align: right; }
+  .who small { display: block; font-size: 22px; color: #aeb9cc; font-weight: 500; }
+  .who b { font-size: 40px; font-weight: 900; }
+
+  .facts { display: grid; grid-template-columns: 1.15fr 1.2fr .8fr; margin: 24px 64px 0; border: 2px solid var(--line); border-radius: 16px; flex-shrink: 0; }
+  .fact { padding: 16px 24px; }
+  .fact + .fact { border-left: 2px solid var(--line); }
+  .fact dt { font-size: 21px; font-weight: 700; color: var(--muted); }
+  .fact dd { font-size: 30px; font-weight: 900; margin-top: 2px; line-height: 1.3; }
+  .fact dd span { display: block; font-size: 20px; font-weight: 500; color: var(--muted); }
+
+  main { flex: 1; margin: 22px 64px 0; display: grid; grid-template-columns: 1fr 330px; gap: 26px; min-height: 0; }
+  .label { font-size: 20px; font-weight: 800; letter-spacing: .22em; color: var(--ink2); margin-bottom: 10px; }
+  .curri { list-style: none; }
+  .curri li { display: grid; grid-template-columns: 44px 76px 1fr; align-items: center; padding: 8px 0; border-bottom: 2px solid var(--line); }
+  .curri .n { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 24px; color: #c2cad6; }
+  .curri .d { font-size: 21px; font-weight: 700; color: var(--muted); }
+  .curri strong { font-size: 26px; font-weight: 900; }
+  .curri small { font-size: 20px; color: var(--muted); font-weight: 500; margin-left: 10px; }
+  .curri li.hi { background: var(--y2); border-radius: 8px; border-bottom-color: transparent; }
+  .curri li.hi .n { color: var(--ink); padding-left: 8px; }
+
+  aside { display: flex; flex-direction: column; gap: 12px; }
+  .box { background: var(--bg); border-radius: 16px; padding: 16px 20px; }
+  .box h3 { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
+  .box h3::before { content: ""; display: inline-block; width: 12px; height: 12px; background: var(--y); border: 2px solid var(--ink); border-radius: 3px; margin-right: 8px; vertical-align: 2px; }
+  .box ul { list-style: none; }
+  .box li { font-size: 20px; line-height: 1.4; font-weight: 500; padding-left: 16px; position: relative; margin-top: 4px; }
+  .box li::before { content: "·"; position: absolute; left: 2px; font-weight: 900; }
+  .box.dark { background: var(--ink); color: #fff; }
+  .box.dark h3::before { border-color: var(--y); }
+
+  .foot { flex-shrink: 0; margin-top: 22px; background: var(--ink); color: #fff; padding: 22px 64px; display: flex; justify-content: space-between; align-items: center; }
+  .foot .q { font-size: 28px; font-weight: 900; }
+  .foot .q small { display: block; font-size: 20px; font-weight: 500; color: var(--y); margin-top: 2px; }
+  .phones { display: flex; gap: 44px; }
+  .phone small { display: block; font-size: 20px; color: #aeb9cc; font-weight: 700; }
+  .phone b { font-family: 'Montserrat', sans-serif; font-size: 38px; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="top">
+    <div class="logos">
+      <img class="lj" src="../assets/leejae-logo-navy.png" alt="이재,영어">
+      <span class="x">×</span>
+      <img class="dcs" src="../../DCS.jpeg" alt="대치에스학원">
+    </div>
+    <span class="season en">2027 WINTER · 고2</span>
+  </div>
+  <div class="slogan"><span>Winter.</span> 이제는 수능이다!</div>
+  <h1>구<i>·</i>독<i>·</i>해</h1>
+  <p class="def"><b>구</b>문과 <b>독</b>해의 <b>해</b>법</p>
+  <div class="who"><small>대치에스학원 겨울방학 정규</small><b>이재영 T.</b></div>
+</header>
+
+<dl class="facts">
+  <div class="fact"><dt>개강 · 종강</dt><dd>12/18 – 2/26<span>총 10회 · 1월 1일 휴강</span></dd></div>
+  <div class="fact"><dt>수업 시간</dt><dd>금 PM 5:00 – 8:00<span>+ 일요일 PM 4:00 Clinic</span></dd></div>
+  <div class="fact"><dt>대상</dt><dd>고2<span>수능 대비 독해</span></dd></div>
+</dl>
+
+<main>
+  <div>
+    <div class="label en">CURRICULUM</div>
+    <ol class="curri">
+      <li><span class="n">01</span><span class="d">12/18</span><div><strong>Orientation</strong><small>진단평가 · 해석쓰기</small></div></li>
+      <li><span class="n">02</span><span class="d">12/25</span><div><strong>대의파악 1</strong><small>주어의 이해</small></div></li>
+      <li><span class="n">03</span><span class="d">1/08</span><div><strong>대의파악 2</strong><small>목적어의 이해</small></div></li>
+      <li><span class="n">04</span><span class="d">1/15</span><div><strong>함축의미추론</strong><small>보어의 이해</small></div></li>
+      <li><span class="n">05</span><span class="d">1/22</span><div><strong>빈칸추론 1</strong><small>수식어의 이해</small></div></li>
+      <li><span class="n">06</span><span class="d">1/29</span><div><strong>빈칸추론 2</strong><small>비교의 이해</small></div></li>
+      <li><span class="n">07</span><span class="d">2/05</span><div><strong>단락순서</strong><small>특수구문</small></div></li>
+      <li><span class="n">08</span><span class="d">2/12</span><div><strong>문장삽입</strong></div></li>
+      <li><span class="n">09</span><span class="d">2/19</span><div><strong>요약문완성</strong></div></li>
+      <li class="hi"><span class="n">10</span><span class="d">2/26</span><div><strong>어휘·어법</strong><small>26학년도 수능 실전</small></div></li>
+    </ol>
+  </div>
+  <aside>
+    <div class="box">
+      <h3>수업 목표</h3>
+      <ul>
+        <li>정확한 해석, 적확한 독해</li>
+        <li>고난도 문장까지 문장분석</li>
+        <li>논리적 글읽기로 문제풀이</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>관리 프로그램</h3>
+      <ul>
+        <li>매주 학평 Mini TEST<br>성취도 분석</li>
+        <li>매주 해석쓰기 · 단어시험</li>
+        <li>24시간 톡방 질의응답</li>
+      </ul>
+    </div>
+    <div class="box dark">
+      <h3>교재</h3>
+      <ul>
+        <li>독해 자체교재</li>
+        <li>해커스 보카 심화</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p class="q">상담 및 등록 문의<small>종강 후 3월 중간고사 내신대비로 연결</small></p>
+  <div class="phones">
+    <div class="phone"><small>이재,영어</small><b>010.3475.0519</b></div>
+    <div class="phone"><small>대치에스학원</small><b>02.2244.8878</b></div>
+  </div>
+</footer>
+
+</body>
+</html>
