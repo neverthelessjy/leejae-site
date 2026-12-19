@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>[독]하게 [바]른 수능[독]해 · 빈칸추론 샘플</title>
+<style>
+@font-face{font-family:NK;src:url(../../../promo/assets/fonts/NotoSansKR-400.ttf);font-weight:400}
+@font-face{font-family:NK;src:url(../../../promo/assets/fonts/NotoSansKR-500.ttf);font-weight:500}
+@font-face{font-family:NK;src:url(../../../promo/assets/fonts/NotoSansKR-700.ttf);font-weight:700}
+@font-face{font-family:NK;src:url(../../../promo/assets/fonts/NotoSansKR-900.ttf);font-weight:900}
+:root{--ink:#1c1c1e;--acc:#d63a22;--soft:#f5f1ec;--line:#d9d3cb;--mute:#77716a}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:NK,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:13mm 14mm 12mm;position:relative;page-break-after:always;overflow:hidden}
+.page:last-child{page-break-after:auto}
+
+/* 머리띠 */
+.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.2pt solid var(--ink);padding-bottom:2.2mm;margin-bottom:6mm}
+.brand{font-weight:900;font-size:11pt;letter-spacing:-.2pt}
+.brand b{display:inline-block;background:var(--ink);color:#fff;padding:0 1.3mm;margin:0 .4mm;border-radius:.6mm}
+.brand b.r{background:var(--acc)}
+.where{font-size:8.5pt;font-weight:500;color:var(--mute)}
+.where strong{color:var(--acc);font-weight:900;margin-right:1.5mm}
+
+/* 푸터 */
+.foot{position:absolute;left:14mm;right:14mm;bottom:8mm;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--mute)}
+.foot .no{font-weight:900;color:var(--ink);font-size:9pt}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;column-gap:8mm;height:252mm}
+.col{position:relative}
+.cols::before{content:"";position:absolute;left:50%;top:21mm;bottom:20mm;border-left:.5pt solid var(--line)}
+
+/* 단원 제목 */
+.unit{margin-bottom:4.5mm}
+.unit .tag{display:inline-block;font-size:8pt;font-weight:900;color:#fff;background:var(--acc);padding:.6mm 2.2mm;border-radius:.6mm;letter-spacing:.6pt}
+.unit h1{font-size:19pt;font-weight:900;line-height:1.25;margin-top:2mm;letter-spacing:-.6pt}
+.unit h1 em{font-style:normal;color:var(--acc)}
+.unit p{font-size:8.6pt;line-height:1.65;color:#3a3734;margin-top:2mm}
+
+.steps{background:var(--soft);border-radius:2mm;padding:4.5mm 4.5mm 3.5mm}
+.steps h2{font-size:10pt;font-weight:900;margin-bottom:3mm}
+.steps h2 span{color:var(--acc)}
+.step{display:grid;grid-template-columns:9mm 1fr;margin-bottom:3.2mm}
+.step .n{font-weight:900;font-size:15pt;color:var(--acc);line-height:1}
+.step h3{font-size:9.3pt;font-weight:700;margin-bottom:.8mm}
+.step p{font-size:8.2pt;line-height:1.6;color:#3a3734}
+.trap{margin-top:4mm;border:1pt solid var(--ink);border-radius:2mm;padding:3.5mm 4mm}
+.trap h2{font-size:9.5pt;font-weight:900;margin-bottom:1.8mm}
+.trap li{font-size:8.1pt;line-height:1.6;list-style:none;padding-left:4mm;position:relative;margin-bottom:.6mm}
+.trap li::before{content:"✕";position:absolute;left:0;color:var(--acc);font-weight:900}
+
+/* 문항 */
+.q{margin-bottom:6mm}
+.qh{display:flex;align-items:center;gap:2.5mm;margin-bottom:1.8mm}
+.qn{font-family:Georgia,serif;font-weight:700;font-size:17pt;line-height:1}
+.src{font-size:7.6pt;font-weight:700;color:var(--mute);border:.6pt solid var(--line);border-radius:5mm;padding:.4mm 2.2mm}
+.timer{margin-left:auto;font-size:7.4pt;color:var(--mute)}
+.timer i{display:inline-block;width:9mm;border-bottom:.6pt solid var(--mute);margin:0 .8mm}
+.ask{font-size:8.8pt;font-weight:700;margin-bottom:2mm}
+.ask .pt{font-weight:500;color:var(--mute)}
+.psg{font-family:"Times New Roman",serif;font-size:10.1pt;line-height:1.52;text-align:justify;hyphens:auto;border:.6pt solid var(--line);border-radius:1.5mm;padding:3mm 3.4mm}
+.blank{display:inline-block;width:30mm;border-bottom:.9pt solid var(--ink);height:1em;vertical-align:-1pt}
+.blank.l{width:34mm}
+.gloss{font-size:7.1pt;color:var(--mute);text-align:right;margin-top:1.2mm;line-height:1.4}
+.opts{margin-top:2.2mm;font-family:"Times New Roman",serif;font-size:10pt;line-height:1.45}
+.opts li{list-style:none;padding-left:5mm;text-indent:-5mm;margin-bottom:.4mm}
+.memo{margin-top:2.4mm;font-size:7.8pt;color:var(--acc);font-weight:700;display:flex;gap:1.5mm;align-items:flex-end}
+.memo span.l{flex:1;border-bottom:.6pt dashed var(--acc);height:4mm}
+
+/* 해설 */
+.ans .qh{margin-bottom:2.5mm}
+.ans .key{font-size:9pt;font-weight:900;background:var(--ink);color:#fff;padding:.6mm 2.4mm;border-radius:.6mm}
+.blk{margin-bottom:3.6mm}
+.blk h4{font-size:8.6pt;font-weight:900;color:var(--acc);margin-bottom:1.2mm}
+.blk p,.blk li{font-size:8.2pt;line-height:1.68;color:#2e2b28}
+.blk li{list-style:none;margin-bottom:.8mm}
+.en{font-family:"Times New Roman",serif;font-size:9.4pt}
+.hl{background:linear-gradient(transparent 55%,#fbd9cf 55%)}
+.voc{display:grid;grid-template-columns:auto 1fr;gap:.5mm 3mm;font-size:8pt}
+.voc .w{font-family:"Times New Roman",serif;font-weight:700;font-size:9.2pt}
+.flow{display:flex;gap:1.5mm;align-items:stretch;margin-top:1mm}
+.flow div{flex:1;background:var(--soft);border-radius:1.2mm;padding:1.8mm 2mm;font-size:7.6pt;line-height:1.5}
+.flow div b{display:block;color:var(--acc);font-size:7.4pt}
+</style>
+</head>
+<body>
+
+<!-- 1쪽: 전략 + 01 -->
+<section class="page">
+  <div class="head">
+    <div class="brand">[<b>독</b>]하게 [<b class="r">바</b>]른 수능[<b>독</b>]해</div>
+    <div class="where"><strong>빈칸추론</strong>UNIT 01 · 빈칸이 앞에 있을 때</div>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <div class="unit">
+        <span class="tag">UNIT 01</span>
+        <h1>빈칸이 <em>앞</em>에 있으면<br>빈칸이 곧 주제문이다</h1>
+        <p>첫 문장이나 둘째 문장에 빈칸이 있으면, 그 문장은 대개 글 전체가 하려는 말이다. 뒤에 오는 예시·연구·설명이 모두 빈칸을 다른 말로 풀어 준다. 그러니 답은 머리가 아니라 뒤 문장들 안에 있다.</p>
+      </div>
+      <div class="steps">
+        <h2>독하게 푸는 <span>3단계</span></h2>
+        <div class="step"><div class="n">1</div><div>
+          <h3>빈칸 문장을 우리말 한 줄로</h3>
+          <p>지문 전체보다 빈칸 문장을 먼저 읽고 "이 빈칸은 ___을 묻는다"로 줄인다. 선지가 동사구인지 명사구인지, 좋은 쪽인지 나쁜 쪽인지까지 정해 두면 읽는 눈이 달라진다.</p>
+        </div></div>
+        <div class="step"><div class="n">2</div><div>
+          <h3>뒤 문장에서 같은 말 찾기</h3>
+          <p>빈칸 뒤 예시와 결론에서 빈칸과 같은 뜻을 다른 단어로 말한 부분(재진술)을 찾아 밑줄 긋는다. 근거가 한 곳이 아니라 두세 곳에 흩어져 있을 때가 많다.</p>
+        </div></div>
+        <div class="step"><div class="n">3</div><div>
+          <h3>밑줄과 선지를 1:1로 맞대기</h3>
+          <p>밑줄 친 근거와 선지를 단어 단위로 맞춰 본다. 근거에 없는 말이 한 조각이라도 들어간 선지는 지운다. 남은 하나를 빈칸에 넣고 첫 문장부터 다시 읽어 흐름을 확인한다.</p>
+        </div></div>
+      </div>
+      <div class="trap">
+        <h2>바르게 읽지 않으면 걸리는 함정</h2>
+        <ul>
+          <li>부정어 놓치기 — not, little, few, never, independently of가 있으면 정답이 정반대로 뒤집힌다.</li>
+          <li>주체 바꿔치기 — '그 사람 자신'의 이야기를 '다른 사람들'의 이야기로 바꾼 선지.</li>
+          <li>상식으로 고르기 — 맞는 말이어도 지문에 근거가 없으면 오답이다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="q">
+        <div class="qh"><span class="qn">01</span><span class="src">2024학년도 수능 34번</span><span class="timer">목표 2:30 · 걸린 시간<i></i></span></div>
+        <div class="ask">다음 빈칸에 들어갈 말로 가장 적절한 것은? <span class="pt">[3점]</span></div>
+        <div class="psg" lang="en">Everyone who drives, walks, or swipes a transit card in a city views herself as a transportation expert from the moment she walks out the front door. And how she views the street <span class="blank l"></span>. That’s why we find so many well-intentioned and civic-minded citizens arguing past one another. At neighborhood meetings in school auditoriums, and in back rooms at libraries and churches, local residents across the nation gather for often-contentious discussions about transportation proposals that would change a city’s streets. And like all politics, all transportation is local and intensely personal. A transit project that could speed travel for tens of thousands of people can be stopped by objections to the loss of a few parking spaces or by the simple fear that the project won’t work. It’s not a challenge of the data or the traffic engineering or the planning. Public debates about streets are typically rooted in emotional assumptions about how a change will affect a person’s commute, ability to park, belief about what is safe and what isn’t, or the bottom line of a local business.</div>
+        <div class="gloss">*swipe: 판독기에 통과시키다 &nbsp;**contentious: 논쟁적인 &nbsp;***commute: 통근</div>
+        <ul class="opts">
+          <li>① relies heavily on how others see her city’s streets</li>
+          <li>② updates itself with each new public transit policy</li>
+          <li>③ arises independently of the streets she travels on</li>
+          <li>④ tracks pretty closely with how she gets around</li>
+          <li>⑤ ties firmly in with how her city operates</li>
+        </ul>
+        <div class="memo">STEP 1 이 빈칸은<span class="l"></span>을 묻는다.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="no">12</span><span>[독]하게 [바]른 수능[독]해 · 빈칸추론</span></div>
+</section>
+
+<!-- 2쪽: 02, 03 -->
+<section class="page">
+  <div class="head">
+    <div class="brand">[<b>독</b>]하게 [<b class="r">바</b>]른 수능[<b>독</b>]해</div>
+    <div class="where"><strong>빈칸추론</strong>UNIT 01 · 빈칸이 앞에 있을 때</div>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <div class="q">
+        <div class="qh"><span class="qn">02</span><span class="src">2024학년도 9월 모평 34번</span><span class="timer">목표 2:30 · 걸린 시간<i></i></span></div>
+        <div class="ask">다음 빈칸에 들어갈 말로 가장 적절한 것은? <span class="pt">[3점]</span></div>
+        <div class="psg" lang="en">Prior to photography, <span class="blank l"></span>. While painters have always lifted particular places out of their ‘dwelling’ and transported them elsewhere, paintings were time-consuming to produce, relatively difficult to transport and one-of-a-kind. The multiplication of photographs especially took place with the introduction of the half-tone plate in the 1880s that made possible the mechanical reproduction of photographs in newspapers, periodicals, books and advertisements. Photography became coupled to consumer capitalism and the globe was now offered ‘in limitless quantities, figures, landscapes, events which had not previously been utilised either at all, or only as pictures for one customer’. With capitalism’s arrangement of the world as a ‘department store’, ‘the proliferation and circulation of representations ... achieved a spectacular and virtually inescapable global magnitude’. Gradually photographs became cheap mass-produced objects that made the world visible, aesthetic and desirable. Experiences were ‘democratised’ by translating them into cheap images. Light, small and mass-produced photographs became dynamic vehicles for the spatiotemporal circulation of places.</div>
+        <div class="gloss">*proliferation: 확산 &nbsp;**magnitude: (큰) 규모 &nbsp;***aesthetic: 미적인</div>
+        <ul class="opts">
+          <li>① paintings alone connected with nature</li>
+          <li>② painting was the major form of art</li>
+          <li>③ art held up a mirror to the world</li>
+          <li>④ desire for travel was not strong</li>
+          <li>⑤ places did not travel well</li>
+        </ul>
+        <div class="memo">STEP 1 이 빈칸은<span class="l"></span>을 묻는다.</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="q">
+        <div class="qh"><span class="qn">03</span><span class="src">2023학년도 수능 33번</span><span class="timer">목표 2:30 · 걸린 시간<i></i></span></div>
+        <div class="ask">다음 빈칸에 들어갈 말로 가장 적절한 것은? <span class="pt">[3점]</span></div>
+        <div class="psg" lang="en">The entrance to a honeybee colony, often referred to as the dancefloor, is a market place for information about the state of the colony and the environment outside the hive. Studying interactions on the dancefloor provides us with a number of illustrative examples of how individuals changing their own behavior in response to local information <span class="blank l"></span>. For example, upon returning to their hive honeybees that have collected water search out a receiver bee to unload their water to within the hive. If this search time is short then the returning bee is more likely to perform a waggle dance to recruit others to the water source. Conversely, if this search time is long then the bee is more likely to give up collecting water. Since receiver bees will only accept water if they require it, either for themselves or to pass on to other bees and brood, this unloading time is correlated with the colony’s overall need of water. Thus the individual water forager’s response to unloading time (up or down) regulates water collection in response to the colony’s need.</div>
+        <div class="gloss">*brood: 애벌레 &nbsp;**forager: 조달자</div>
+        <ul class="opts">
+          <li>① allow the colony to regulate its workforce</li>
+          <li>② search for water sources by measuring distance</li>
+          <li>③ decrease the colony’s workload when necessary</li>
+          <li>④ divide tasks according to their respective talents</li>
+          <li>⑤ train workers to acquire basic communication patterns</li>
+        </ul>
+        <div class="memo">STEP 1 이 빈칸은<span class="l"></span>을 묻는다.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>[독]하게 [바]른 수능[독]해 · 빈칸추론</span><span class="no">13</span></div>
+</section>
+
+<!-- 3쪽: 해설 01 -->
+<section class="page ans">
+  <div class="head">
+    <div class="brand">[<b>독</b>]하게 [<b class="r">바</b>]른 수능[<b>독</b>]해</div>
+    <div class="where"><strong>정답과 해설</strong>UNIT 01 · 빈칸이 앞에 있을 때</div>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <div class="qh"><span class="qn">01</span><span class="src">2024학년도 수능 34번</span><span class="key" style="margin-left:auto">정답 ④</span></div>
+      <div class="blk">
+        <h4>STEP 1 · 빈칸 문장 한 줄</h4>
+        <p>"그녀가 거리를 보는 방식은 ___하다" → 사람이 <b>거리를 어떤 기준으로 보는지</b>를 묻는다.</p>
+      </div>
+      <div class="blk">
+        <h4>STEP 2 · 뒤 문장의 근거</h4>
+        <ul>
+          <li class="en"><span class="hl">all transportation is local and intensely personal</span></li>
+          <li class="en">… rooted in emotional assumptions about how a change will affect <span class="hl">a person’s commute, ability to park</span> …</li>
+        </ul>
+        <div class="flow">
+          <div><b>근거</b>교통은 개인적이다 · 내 통근, 내 주차</div>
+          <div><b>재진술</b>자기가 이동하는 방식대로 거리를 본다</div>
+          <div><b>정답 ④</b>how she gets around와 밀접하게 맞물린다</div>
+        </div>
+      </div>
+      <div class="blk">
+        <h4>STEP 3 · 오답 지우기</h4>
+        <ul>
+          <li><b>①</b> 다른 사람들이 보는 방식 — 주체 바꿔치기. 글은 <b>자기</b> 경험이 기준이라고 한다.</li>
+          <li><b>②</b> 새 교통 정책마다 바뀐다 — 근거 없음. 오히려 사람들은 새 사업에 반대한다.</li>
+          <li><b>③</b> 다니는 거리와 무관하게 — independently of가 근거와 정반대. 부정 함정.</li>
+          <li><b>⑤</b> 도시가 운영되는 방식 — 데이터·공학·계획의 문제가 아니라고 했다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="blk">
+        <h4>해석</h4>
+        <p>도시에서 운전하거나 걷거나 교통카드를 찍는 사람은 누구나 현관문을 나서는 순간부터 자신을 교통 전문가로 여긴다. 그리고 그 사람이 거리를 보는 방식은 <span class="hl">그 사람이 돌아다니는 방식과 꽤 밀접하게 맞물린다</span>. 그래서 선의를 갖고 공익을 생각하는 많은 시민들이 서로 말이 엇갈린 채 논쟁하는 것을 보게 된다. 학교 강당의 동네 모임에서, 도서관과 교회의 뒷방에서, 전국의 지역 주민들은 도시의 거리를 바꿀 교통 제안을 두고 자주 논쟁적인 토론을 벌인다. 모든 정치가 그렇듯 모든 교통 문제는 지역적이고 매우 개인적이다. 수만 명의 이동을 빠르게 해 줄 교통 사업도 주차 공간 몇 개가 없어진다는 반대나, 그 사업이 효과가 없을 것이라는 막연한 두려움 때문에 멈출 수 있다. 그것은 데이터나 교통 공학, 계획의 문제가 아니다. 거리에 관한 공개 토론은 대개 어떤 변화가 한 사람의 통근, 주차할 수 있는지, 무엇이 안전하고 무엇이 안전하지 않은지에 대한 믿음, 또는 지역 가게의 수익에 어떤 영향을 줄지에 대한 감정적 가정에 뿌리를 두고 있다.</p>
+      </div>
+      <div class="blk">
+        <h4>어휘</h4>
+        <div class="voc">
+          <span class="w">transit</span><span>대중교통, 운송</span>
+          <span class="w">civic-minded</span><span>공익을 생각하는</span>
+          <span class="w">argue past one another</span><span>서로 말이 엇갈린 채 논쟁하다</span>
+          <span class="w">auditorium</span><span>강당</span>
+          <span class="w">objection</span><span>반대, 이의</span>
+          <span class="w">be rooted in</span><span>~에 뿌리를 두다</span>
+          <span class="w">assumption</span><span>가정, 짐작</span>
+          <span class="w">bottom line</span><span>수익, 최종 결산</span>
+          <span class="w">track closely with</span><span>~와 밀접하게 일치하다</span>
+          <span class="w">get around</span><span>돌아다니다, 이동하다</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="no">2</span><span>[독]하게 [바]른 수능[독]해 · 빈칸추론 정답과 해설</span></div>
+</section>
+
+</body>
+</html>
