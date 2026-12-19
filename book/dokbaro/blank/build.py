@@ -31,14 +31,20 @@ css += """
 .one .timer{font-size:8.2pt}
 .one .timer i{width:14mm}
 .one .ask{font-size:10.5pt;margin:2mm 0 3.5mm}
-.one .psg{font-size:12.2pt;line-height:1.78;padding:6mm 7mm;border-radius:2mm}
+.one .psg{font-size:11pt;line-height:1.6;padding:5mm 6mm;border-radius:2mm}
 .one .blank.l{width:52mm}
 .one .gloss{font-size:8pt;margin-top:1.8mm}
-.one .opts{font-size:11.6pt;line-height:1.6;margin-top:4mm;padding-left:1mm}
+.one .opts{font-size:10.6pt;line-height:1.5;margin-top:3mm;padding-left:1mm}
 .one .opts li{margin-bottom:.8mm}
 .one .opts.short{grid-template-columns:repeat(5,auto);justify-content:start;column-gap:9mm}
-.one .memo{font-size:9pt;margin-top:5mm}
+.one .memo{font-size:9pt;margin-top:4mm}
 .one .memo span.l{height:5mm}
+.vbox{margin-top:5mm;background:var(--soft);border-radius:2mm;padding:3.5mm 5mm}
+.vbox h5{font-size:9pt;font-weight:900;margin-bottom:2mm}
+.vbox h5 span{color:var(--acc)}
+.vbox ul{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:5mm;row-gap:1mm;list-style:none}
+.vbox li{display:flex;flex-wrap:wrap;gap:0 1.6mm;font-size:7.8pt;align-items:baseline;border-bottom:.5pt dotted var(--line);padding-bottom:.8mm}
+.vbox li b{font-family:"Times New Roman",serif;font-size:9.4pt}
 .work{margin-top:auto;border-top:1.2pt solid var(--ink);padding-top:3mm}
 .wl{display:flex;align-items:flex-end;gap:2mm;font-size:8.6pt;color:var(--mute);height:9.5mm}
 .wl b{color:var(--acc);font-weight:900}
@@ -92,6 +98,10 @@ WORK = '''<div class="work">
 <div class="wl"><b>STEP 3</b> 지운 선지와 이유<span></span></div>
 <div class="wl"><span class="full"></span></div></div>'''
 
+def vbox(q):
+    li = ''.join(f'<li><b>{a}</b>{b}</li>' for a, b in q['voc'])
+    return f'<div class="vbox"><h5>주요 <span>단어</span></h5><ul>{li}</ul></div>'
+
 def one(body, where):
     global n
     n += 1
@@ -101,7 +111,7 @@ for u in UNITS:
     w = f'<strong>빈칸추론</strong>UNIT {u["no"]} · {u["where"]}'
     page(strategy(u), review(u), w)          # 단원 첫 쪽: 전략 + 다시 보기 표
     for k, q in enumerate(u["qs"]):          # 한 쪽에 지문 하나
-        one(q_html(k + 1, q), w)
+        one(q_html(k + 1, q) + vbox(q), w)
 
 # 정답과 해설
 blocks = []
