@@ -24,6 +24,25 @@ css += """
 .ab .vl{margin-top:1.8mm;font-size:7.5pt;line-height:1.7;color:#3a3734;border-top:.5pt dashed var(--line);padding-top:1.4mm}
 .ab .vl b{font-family:"Times New Roman",serif;font-size:8.6pt;margin-right:.8mm}
 .ab .vl i{font-style:normal;color:var(--line);margin:0 1mm}
+.one .onebody{height:252mm;display:flex;flex-direction:column}
+.one .q{margin:0}
+.one .qn{font-size:22pt}
+.one .src{font-size:8.4pt}
+.one .timer{font-size:8.2pt}
+.one .timer i{width:14mm}
+.one .ask{font-size:10.5pt;margin:2mm 0 3.5mm}
+.one .psg{font-size:12.2pt;line-height:1.78;padding:6mm 7mm;border-radius:2mm}
+.one .blank.l{width:52mm}
+.one .gloss{font-size:8pt;margin-top:1.8mm}
+.one .opts{font-size:11.6pt;line-height:1.6;margin-top:4mm;padding-left:1mm}
+.one .opts li{margin-bottom:.8mm}
+.one .opts.short{grid-template-columns:repeat(5,auto);justify-content:start;column-gap:9mm}
+.one .memo{font-size:9pt;margin-top:5mm}
+.one .memo span.l{height:5mm}
+.work{margin-top:auto;border-top:1.2pt solid var(--ink);padding-top:3mm}
+.wl{display:flex;align-items:flex-end;gap:2mm;font-size:8.6pt;color:var(--mute);height:9.5mm}
+.wl b{color:var(--acc);font-weight:900}
+.wl span{flex:1;border-bottom:.6pt dashed var(--line);height:5mm}
 .quick{display:flex;flex-wrap:wrap;gap:1.2mm 1.2mm;margin:-2mm 0 5mm;font-size:8pt}
 .quick span{border:.6pt solid var(--line);border-radius:1mm;padding:.6mm 2mm}
 .quick span b{color:var(--acc);margin-left:1mm}
@@ -67,13 +86,22 @@ def page(left, right, where, cls=""):
     n += 1
     pages.append(f'<section class="page {cls}">{head(where)}<div class="cols"><div class="col">{left}</div><div class="col">{right}</div></div>{foot(n)}</section>')
 
+WORK = '''<div class="work">
+<div class="wl"><b>STEP 2</b> 근거 문장 (뒤에서 같은 말을 한 부분)<span></span></div>
+<div class="wl"><span class="full"></span></div>
+<div class="wl"><b>STEP 3</b> 지운 선지와 이유<span></span></div>
+<div class="wl"><span class="full"></span></div></div>'''
+
+def one(body, where):
+    global n
+    n += 1
+    pages.append(f'<section class="page one">{head(where)}<div class="onebody">{body}{WORK}</div>{foot(n)}</section>')
+
 for u in UNITS:
     w = f'<strong>빈칸추론</strong>UNIT {u["no"]} · {u["where"]}'
-    qs = [q_html(k + 1, q) for k, q in enumerate(u["qs"])]
-    page(strategy(u), qs[0], w)
-    page(qs[1], qs[2], w)
-    page(qs[3], qs[4], w)
-    page(qs[5], review(u), w)
+    page(strategy(u), review(u), w)          # 단원 첫 쪽: 전략 + 다시 보기 표
+    for k, q in enumerate(u["qs"]):          # 한 쪽에 지문 하나
+        one(q_html(k + 1, q), w)
 
 # 정답과 해설
 blocks = []
