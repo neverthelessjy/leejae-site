@@ -101,12 +101,11 @@ table.r{border-collapse:collapse;margin-top:2.5mm;font-size:9.4pt;width:128mm}
 .ex .s1,.ex .v{position:relative}
 .ex .v{display:inline-block;min-width:26mm;height:6.6mm;border-bottom:.7pt solid var(--ink);background:#f1f1f0;font:700 7pt/6mm NK;color:var(--acc);padding-left:1mm;vertical-align:-1mm}
 .ex .s1{border-bottom-color:var(--c)}
-.ex .s1::after,.ex .v::after{position:absolute;top:calc(100% + .8mm);font:700 8.5pt/1 "Times New Roman",serif;color:var(--c)}
-.ex .s1::after{content:"S";left:0}.ex .v::after{content:"V";left:50%}
+.ex .s1::after,.ex .v::after{position:absolute;top:calc(100% + .8mm);font:700 8.5pt/1 "Times New Roman",NK,serif;color:var(--c)}
+.ex .s1::after{content:attr(data-l);left:0}.ex .v::after{content:attr(data-l);left:50%}
 .ex svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .ex path{fill:none;stroke:var(--c);stroke-width:.9pt}
 .con table.r{width:134mm;margin-top:3mm}
-.con .r td:first-child[rowspan]{background:#f1f1f0;font-weight:700;color:var(--acc)}
 .con .warn{border:0;background:var(--soft);border-radius:1.5mm;padding:3mm 5mm;grid-template-columns:17mm 1fr}
 .con .warn>b{background:var(--acc);color:#fff;font-size:8.6pt;line-height:1;padding:1.5mm 2.6mm 1.6mm;border-radius:1mm;align-self:start;justify-self:start;margin-top:1.1mm}
 /* 3차: 검정 + 빨강 */
@@ -125,7 +124,24 @@ table.r{border-collapse:collapse;margin-top:2.5mm;font-size:9.4pt;width:128mm}
 .clue h2,.warm h2{align-items:center}
 .clue h2::before,.warm h2::before{content:"";width:2mm;height:5mm;background:var(--acc)}
 .chips span{border-color:var(--ink);color:var(--ink)}
-.con .r td:first-child[rowspan]{background:var(--ink);color:#fff}
+.con .r td.key{background:var(--ink);color:#fff;font-weight:700;white-space:nowrap}
+.con .r td{line-height:1.55}
+.r.sm td{font-family:"Times New Roman",NK,serif;font-size:11.5pt;text-align:center}.r.sm td.key{font:700 9.4pt NK}
+.r.sm .bl{min-width:20mm}
+.kl{display:block;font:400 9pt/1.6 NK}.kl b{color:var(--acc);margin-right:1mm}
+.warm u,.wd u{text-decoration:none;border-bottom:1.2pt solid var(--acc);font-weight:700}
+.t1 .ans+.ans{margin-top:0;height:9mm}
+.tr{padding:1mm 0 2mm}.t1 .tr .ans{background:none;margin:0;padding:0;height:8.5mm;color:var(--mute)}
+.ab{font:700 9pt NK;color:var(--acc);margin-right:.8mm}
+.con table.r{width:100%}
+.dense .lead{margin:3mm 0 3.5mm}
+.dense .warm{padding:3mm 7mm 3.5mm}.dense .warm .i{margin-top:1.6mm;line-height:1.32}.dense .fix{height:6.4mm}
+.dense .clue{padding:3.5mm 7mm 4mm}
+.dense .pt p{font-size:9.4pt;line-height:1.45;margin-top:.4mm}
+.dense .con table.r,.dense table.r{margin-top:1.4mm}.dense .r td{padding:.9mm 2.5mm}
+.dense .ex{margin-top:2mm;padding-bottom:4.6mm;line-height:1.4;font-size:11.4pt}.dense .ex .v{height:5.8mm;line-height:5.2mm}
+.dense .warn{padding:2mm 5mm;line-height:1.6}
+.dense .bl{min-width:18mm;height:5.6mm;line-height:5.2mm}.dense .clue{gap:1.6mm}.dense .ex{padding-bottom:4mm}
 .ex .v,.bl{background:#fff;border:.8pt solid var(--ink);border-radius:.8mm}
 .con .warn{background:#fff;border:1.2pt solid var(--acc)}
 /* 필기 쪽 */
@@ -170,8 +186,10 @@ table.r{border-collapse:collapse;margin-top:2.5mm;font-size:9.4pt;width:128mm}
 wm = f'<img class="wm" src="{A}/leejae-logo-bubble-black.png">'
 def tx(s):
     s = re.sub(r"__(.+?)__", r"<u>\1</u>", s)
-    s = re.sub(r"<(s1|m|v)>(.*?)</\1>", r'<span class="\1">\2</span>', s)
-    return re.sub(r"\{(\d)\}", r'<span class="bl">\1</span>', s)
+    # <s1:이름표> 처럼 쓰면 S/V 대신 그 이름표가 붙는다. <va>는 화살표가 출발하는 빈칸(이름표 없음)
+    L = {"s1": "S", "v": "V"}
+    s = re.sub(r"<(s1|m|va|v)(?::([^>]*))?>(.*?)</\1>", lambda m: f'<span class="{"v a" if m[1] == "va" else m[1]}" data-l="{m[2] or L.get(m[1], "")}">{m[3]}</span>', s)
+    return re.sub(r"\{(\d+)\}", r'<span class="bl">\1</span>', s)
 pn = 1  # 표지가 1쪽. 개념(왼쪽)과 필기(오른쪽)가 마주 보게 된다
 def page(body, cls=""):
     global pn; pn += 1
@@ -183,15 +201,17 @@ meta = lambda s, h: (f'<span class="src">{s}</span>' if s else "") + ('<span cla
 def concept(u):
     b = head(u, "개념", TOPIC) + f'<p class="lead">{u["lead"]}</p><div class="warm"><h2>먼저 풀어 보기 <small>{u["warm_ask"]}</small></h2>'
     for i, (s, g) in enumerate(u["warm"], 1):
-        b += f'<div class="i"><span class="tag">{i}</span><div><span class="en">{s}</span><div class="fix"><i></i>→<i></i>{gl(g)}</div></div></div>'
+        b += f'<div class="i"><span class="tag">{i}</span><div><span class="en">{tx(s)}</span><div class="fix"><i></i>→<i></i>{gl(g)}</div></div></div>'
     b += '</div><div class="clue"><h2>답을 찾는 열쇠</h2>'
     for i, p in enumerate(u["points"], 1):
         t = ""; ch = "".join(f"<span>{c}</span>" for c in p.get("chips", []))
         if "table" in p:
-            t = '<table class="r">' + "".join("<tr>" + (f'<td rowspan="{len(p["table"])}">{r[0]}</td>' if r[0] else "") + "".join(f"<td>{tx(c)}</td>" for c in r[1:]) + "</tr>" for r in p["table"]) + "</table>"
-        b += f'<div class="pt"><span class="tag">{i}</span><div><h3>{p["t"]}</h3><p>{p["d"]}</p><div class="chips">{ch}</div>{t}<div class="ex en">{tx(p["ex"])}</div></div></div>'
+            T = p["table"]; span = len(T) if len(T) > 1 and not T[1][0] else 1; key = span > 1 or p.get("sm") or "ex" not in p
+            t = f'<table class="r{" sm" if p.get("sm") else ""}">' + "".join("<tr>" + "".join(f'<td class="key" rowspan="{span}">{tx(c)}</td>' if key and j == 0 else f"<td>{tx(c)}</td>" for j, c in enumerate(r) if c) + "</tr>" for r in T) + "</table>"
+        ex = p.get("ex", []); ex = [ex] if isinstance(ex, str) else ex
+        b += f'<div class="pt"><span class="tag">{i}</span><div><h3>{p["t"]}</h3><p>{p["d"]}</p>{f'<div class="chips">{ch}</div>' if ch else ""}{t}{"".join(f'<div class="ex en">{tx(e)}</div>' for e in ex)}</div></div>'
     w = u["warn"]
-    return page(b + f'<div class="warn"><b>주의</b><div><b>{w[0]}</b>{tx(w[1])}<br><span class="en" style="font-size:11.5pt">{w[2]}</span></div></div></div>', "con")
+    return page(b + f'<div class="warn"><b>주의</b><div><b>{w[0]}</b>{tx(w[1])}{"" if "kl" in w[2] else "<br>"}<span class="en" style="font-size:11.5pt">{w[2]}</span></div></div></div>', "con dense" if len(u["warm"]) > 2 else "con")
 def note(u):
     b = head(u, "필기", TOPIC) + '<div class="note">'
     for i, p in enumerate(u["points"], 1): b += f'<div class="nb" style="flex:3"><h3><span class="tag">{i}</span>{p["t"]}</h3><div></div></div>'
@@ -199,20 +219,25 @@ def note(u):
     return page(b + '<div class="nb x" style="flex:none;height:39mm"><h3>오늘 배운 문법으로 내 문장 쓰기</h3><div></div></div></div>')
 def test1(u):
     b = head(u, "어법", TOPIC) + f'<div class="th"><span class="big">Test 1</span><p class="ask">{u["t1_ask"]}</p></div><div class="items t1">'
+    nt = {4: 2}.get(len(u["t1"]), 0) if u.get("tr", 1) else 0
     for i, (s, src, g, h, *_ ) in enumerate(u["t1"], 1):
-        b += f'<div class="it{" hot" if h else ""}"><span class="tag">{i}</span><div><div class="q en">{tx(s)}{meta(src,h)}</div>{"<div class=g1>"+gl(g)+"</div>" if g else ""}<div class="ans">{u["cue"]}<i></i><span class="ox"><b>O</b><b>X</b></span>고치기<i></i></div></div></div>'
+        k = s.count("__") // 2; ab = iter("ⓐⓑⓒ"); q = tx(s)
+        if k > 1: q = re.sub("<u>", lambda m: f'<span class="ab">{next(ab)}</span><u>', q)
+        row = "".join(f'<div class="ans">{"ⓐⓑⓒ"[j] + " " if k > 1 else ""}{u["cue"]}<i></i><span class="ox"><b>O</b><b>X</b></span>고치기<i></i></div>' for j in range(k))
+        tr = '<div class="tr">' + "".join(f'<div class="ans">{"해석" if j == 0 else ""}<i></i></div>' for j in range(nt)) + "</div>" if nt else ""
+        b += f'<div class="it{" hot" if h else ""}"><span class="tag">{i}</span><div><div class="q en">{q}{meta(src,h)}</div>{"<div class=g1>"+gl(g)+"</div>" if g else ""}{tr}{row}</div></div>'
     return page(b + "</div>")
 def test2(u):
     b = head(u, "조건 영작", TOPIC) + f'<div class="th"><span class="big">Test 2</span><p class="ask">{u["t2_ask"]}<br><span class="cond">조건: {u["t2_cond"]}</span></p></div><div class="items t2">'
     for i, (k, w, f, src, g, h, *_ ) in enumerate(u["t2"], 1):
         rows = "".join('<div class="wr en">' + ("" if j else "→ ") + "".join("<i></i>" if x == "___" else f"<span>{x.strip()}</span>" if x.strip() else "" for x in re.split(r"(___)", r)) + "</div>" for j, r in enumerate(f.split("|")))
-        b += f'<div class="it{" hot" if h else ""}"><span class="tag">{i}</span><div><div class="ko">{k}{meta(src,h)}</div><div class="wd en">{w}</div>{rows}{"<div style=text-align:right;margin-top:1mm>"+gl(g)+"</div>" if g else ""}</div></div>'
+        b += f'<div class="it{" hot" if h else ""}"><span class="tag">{i}</span><div><div class="ko">{k}{meta(src,h)}</div><div class="wd en">{tx(w)}</div>{rows}{"<div style=text-align:right;margin-top:1mm>"+gl(g)+"</div>" if g else ""}</div></div>'
     return page(b + "</div>")
 def answers(u):
     b = head(u, "정답", "해설") + '<div class="cols"><div class="ah">개념</div>'
     b += f'<div class="a"><span></span><div><b class="v">빈칸</b> ' + " · ".join(f'<span class="acc">{i}</span> {x}' for i, x in enumerate(u["blanks"], 1)) + "<br><b class=v>먼저 풀어 보기</b> " + " · ".join(f'<span class="acc">{i}</span> {x}' for i, x in enumerate(u["warm_ans"], 1)) + '</div></div><div class="gap"></div><div class="ah">Test 1 어법</div>'
     for i, t in enumerate(u["t1"], 1): b += f'<div class="a"><span class="num">{i}</span><div><b class="v">{t[4]}</b><br>{t[5]}<p>{t[6]}</p></div></div>'
-    b += '<div class="gap"></div><div class="ah">Test 2 조건 영작</div>'
+    b += '<div class="ah" style="break-before:column">Test 2 조건 영작</div>'
     for i, t in enumerate(u["t2"], 1): b += f'<div class="a"><span class="num">{i}</span><div><span class="en">{t[6]}</span><br>{t[7]}</div></div>'
     return page(b + '<p style="font-size:7.5pt;color:#66615b;margin-top:4mm">문항 출처: RANK 77 고등 영어 서술형(쎄듀)</p></div>')
 cover = f'''<section class="pg cv"><div class="up"><div class="top"><span>GRAMMAR &amp; WRITING</span><span class="jua wk">{WEEK}주차</span></div>
@@ -220,9 +245,9 @@ cover = f'''<section class="pg cv"><div class="up"><div class="top"><span>GRAMMA
 <div class="dn"><div class="toc">{"".join(f"<div><span>{i:02d}</span>{t}</div>" for i, t in enumerate(CONTENTS, 1))}</div><img src="{A}/leejae-logo-bubble-black.png" style="width:25mm;display:block"></div></section>'''
 # 수식어구에서 주어로 가는 화살표
 JS = """<script>document.fonts.ready.then(()=>document.querySelectorAll('.ex').forEach(e=>{
-const o=e.getBoundingClientRect(),s=e.querySelector('.s1'),ms=[...e.querySelectorAll('.m')];if(!s||!ms.length)return;
+const o=e.getBoundingClientRect(),s=e.querySelector('.s1'),ms=[...e.querySelectorAll('.m,.a')];if(!s||!ms.length)return;
 const r=s.getBoundingClientRect(),mm=96/25.4;let d='';
-ms.forEach((m,i)=>{const q=m.getBoundingClientRect(),x=q.left+q.width/2-o.left,y0=q.bottom-o.top,b=r.bottom-o.top+(3.4+i*2.6)*mm,
+ms.forEach((m,i)=>{const q=m.getBoundingClientRect(),x=q.left+q.width/2-o.left,y0=q.bottom-o.top,b=r.bottom-o.top+((e.querySelector('.a')?5.2:3.4)+i*2.6)*mm,
 t=r.right-o.left-(2+i*3)*mm,y1=r.bottom-o.top+1*mm;d+=`M${x} ${y0}V${b}H${t}V${y1}M${t-3} ${y1+4}L${t} ${y1}L${t+3} ${y1+4}`});
 e.insertAdjacentHTML('beforeend','<svg><path d="'+d+'"/></svg>')}))</script>"""
 html = "".join(concept(u) + note(u) + test1(u) + test2(u) for u in UNITS) + "".join(answers(u) for u in UNITS)
