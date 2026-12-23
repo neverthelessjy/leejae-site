@@ -1,9 +1,11 @@
-"""유형별 모음집 PDF -> 과제용 HTML. 사용법: python build.py <원본.pdf> <결과.html>
+"""유형별 모음집 PDF -> 과제용 HTML. 사용법: python build.py <원본.pdf> <결과.html> [a|b]
+a: 파랑 노트형(오른쪽 쓰기 칸), b: 검정+노랑 문제집형(줄 번호, OMR 답 칸)
 원본 글자를 그대로 뽑아 다시 앉힌다(내용은 고치지 않음). 5지선다 유형 기준."""
 import html, os, re, sys
 import pymupdf
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+STYLE = sys.argv[3] if len(sys.argv) > 3 else 'a'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.relpath(os.path.join(HERE, '../../promo/assets'), os.path.dirname(os.path.abspath(OUT))).replace('\\', '/')
 CIRC = '①②③④⑤'
@@ -169,15 +171,66 @@ def voc(v):
     return f'<div class="v">{r}</div>' if r else ''
 
 
+CSS_B = """
+:root{--ink:#111;--acc:#111;--soft:#f3f3f1;--line:#c9c9c4;--sub:#5c5c58;--hi:#ffd62e}
+.pg{padding:0 13mm 8mm}
+header.b{margin:0 -13mm;padding:7mm 13mm 6mm;background:#111;color:#fff;border:0;align-items:center;gap:6mm}
+header.b h1{font-size:30pt;line-height:1}
+header.b h1 small{color:var(--hi);font-size:9pt;font-weight:700;margin-bottom:2mm}
+header.b img{height:17mm;margin-left:auto}
+.info{display:flex;margin:0 -13mm;padding:0 13mm;background:var(--hi);font-size:8.5pt;font-weight:700;height:9mm;align-items:center}
+.info span{flex:1}.info span:last-child{flex:none}
+.run{margin:0 -13mm;padding:5mm 13mm 3mm;border:0;background:#111;color:#fff}
+.run b{color:var(--hi)}
+.q{display:block;padding-top:4.5mm}
+.q+.q{border-top:.5mm solid var(--ink)}
+.top{align-items:center;margin-bottom:2mm}
+.n{background:var(--hi);color:var(--ink);font-size:14pt;min-width:9mm;height:9mm;display:grid;place-items:center}
+.ask{font-size:10.5pt}
+.psg{position:relative;padding-left:8mm}
+.psg i.ln{position:absolute;left:0;width:5mm;font:500 7.5pt NK;color:var(--sub);text-align:right}
+.en,.body{font-family:NK,sans-serif}
+.body{font-size:10.3pt;line-height:6.4mm;text-align:left}
+.low{display:grid;grid-template-columns:1fr 62mm;gap:5mm;margin:3mm 0 0 8mm}
+ol{margin:0;font-size:9.6pt;line-height:1.5}
+.w{border:.35mm solid var(--ink);padding:2.2mm 3mm 3mm}
+.w h3{font-size:8pt;font-weight:700;margin-top:1.5mm}
+.w .wr{height:7.2mm}
+.omr{display:flex;justify-content:space-between;align-items:center;font-size:8pt;font-weight:700}
+.omr span{display:flex;gap:1.6mm}
+.omr em{font-style:normal;font-weight:500;width:4.6mm;height:6.4mm;border:.25mm solid var(--ink);border-radius:2.3mm;display:grid;place-items:center;font-size:7pt}
+.keys{background:var(--hi);margin:5mm 0}
+.keys span b,.s h2 b{color:var(--ink)}
+.s h2 b{background:var(--hi);padding:0 2mm}
+"""
+JS_B = """<script>document.fonts.ready.then(()=>document.querySelectorAll('.psg').forEach(d=>{
+const p=d.querySelector('.body'),h=parseFloat(getComputedStyle(p).lineHeight),n=Math.round(p.offsetHeight/h);
+for(let i=5;i<=n;i+=5){const e=document.createElement('i');e.className='ln';e.textContent=i;e.style.top=(i-1)*h+'px';e.style.lineHeight=h+'px';d.append(e)}}))</script>"""
+
+
+def qhtml_b(q):
+    ch = ''.join(f'<li><span>{CIRC[i]}</span><span class="en">{squeeze(c)}</span></li>' for i, c in enumerate(q['ch']))
+    note = f'<p class="note">{squeeze(q["note"])}</p>' if q['note'] else ''
+    omr = ''.join(f'<em>{i}</em>' for i in range(1, 6))
+    return f'''<section class="q"><div class="top"><span class="n">{q["n"]}</span><span class="ask">{q["ask"]}</span><span class="src">{src(q)}</span></div>
+<div class="psg"><p class="en body">{squeeze(q["body"])}</p>{note}</div>
+<div class="low"><ol>{ch}</ol><div class="w"><div class="omr">내 답<span>{omr}</span></div><h3>근거가 된 줄과 이유</h3>{wr*3}</div></div></section>'''
+
+
 pages = [qs[i:i + 2] for i in range(0, len(qs), 2)]
 foot = lambda i: f'<footer><span>이재, 영어</span><span>{i} / {len(pages) + 1}</span></footer>'
 H = ''
+if STYLE == 'b':
+    CSS, qhtml = CSS + CSS_B, qhtml_b
 for i, g in enumerate(pages, 1):
     head = f'''<header><img src="{ASSETS}/leejae-logo-bubble-black.png"><h1><small>{title} 유형별 과제</small>{kind}</h1>
 <div class="me"><div>이름</div><div>반</div><div>제출일</div><div>맞은 개수<b>/ {len(qs)}</b></div></div></header>''' if i == 1 else f'<div class="run"><b>{kind}</b><span>{title} 유형별 과제</span></div>'
+    if STYLE == 'b' and i == 1:
+        head = f'''<header class="b"><h1><small>{title} 유형별 과제</small>{kind}</h1><img src="{ASSETS}/leejae-logo-bubble-white.png"></header>
+<div class="info"><span>이름</span><span>반</span><span>제출일</span><span>맞은 개수 &emsp;&emsp;/ {len(qs)}</span></div>'''
     H += f'<div class="pg">{head}{"".join(map(qhtml, g))}{foot(i)}</div>'
 keys = ''.join(f'<span><b>{q["n"]}</b>{ans[q["n"]]["key"]}</span>' for q in qs)
 sol = ''.join(f'<div class="s"><h2><b>{q["n"]}</b>{ans[q["n"]]["key"]}<small>{src(q)}</small></h2><p>{squeeze(ans[q["n"]]["ko"]).replace("[해석] ", "", 1)}</p>{voc(ans[q["n"]]["voc"])}</div>' for q in qs)
 H += f'<div class="pg"><div class="run"><b>{kind} 정답과 해석</b><span>{title} 유형별 과제</span></div><div class="keys">{keys}</div><div class="sol">{sol}</div>{foot(len(pages) + 1)}</div>'
-open(OUT, 'w', encoding='utf-8').write(f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>{title} {kind} 과제</title><style>{CSS}</style><body>{H}</body></html>')
+open(OUT, 'w', encoding='utf-8').write(f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>{title} {kind} 과제</title><style>{CSS}</style><body>{H}{JS_B if STYLE == "b" else ""}</body></html>')
 print(len(qs), '문항', kind)
