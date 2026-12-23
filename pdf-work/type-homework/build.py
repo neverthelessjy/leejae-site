@@ -190,12 +190,12 @@ header.b img{height:17mm;margin-left:auto}
 .psg{position:relative;padding-left:8mm}
 .psg i.ln{position:absolute;left:0;width:5mm;font:500 7.5pt NK;color:var(--sub);text-align:right}
 .en,.body{font-family:NK,sans-serif}
-.body{font-size:10.3pt;line-height:6.4mm;text-align:left}
+.body{font-size:10.1pt;line-height:6.1mm;text-align:left}
 .low{display:grid;grid-template-columns:1fr 62mm;gap:5mm;margin:3mm 0 0 8mm}
 ol{margin:0;font-size:9.6pt;line-height:1.5}
 .w{border:.35mm solid var(--ink);padding:2.2mm 3mm 3mm}
 .w h3{font-size:8pt;font-weight:700;margin-top:1.5mm}
-.w .wr{height:7.2mm}
+.w .wr{height:6.6mm}
 .omr{display:flex;justify-content:space-between;align-items:center;font-size:8pt;font-weight:700}
 .omr span{display:flex;gap:1.6mm}
 .omr em{font-style:normal;font-weight:500;width:4.6mm;height:6.4mm;border:.25mm solid var(--ink);border-radius:2.3mm;display:grid;place-items:center;font-size:7pt}
