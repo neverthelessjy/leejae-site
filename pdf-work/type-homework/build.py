@@ -27,6 +27,22 @@ def lines(doc):
         # 밑줄은 글자가 아니라 가로선으로 그려져 있다(상자 테두리는 폭이 단 전체라 제외)
         unders = [d['rect'] for d in page.get_drawings() if d['rect'].height < 1.5 and 5 < d['rect'].width < 225]
 
+        # 지문 상자: 왼쪽·오른쪽 세로선으로 범위를, 윗변 가로선으로 시작을 안다
+        # (단이나 쪽을 넘어 이어지는 상자에는 윗변이 없다)
+        strokes = [d['rect'] for d in page.get_drawings() if d['type'] == 's']   # 테두리 색은 파일마다 다르다
+        boxes = {False: [], True: []}
+        for r in sorted((r for r in strokes if r.width < 1 and 5 < r.height < 40), key=lambda r: r.y0):
+            bx = boxes[r.x0 > mid]
+            if bx and r.y0 - bx[-1][1] < 2:
+                bx[-1][1] = max(bx[-1][1], r.y1)
+            else:
+                bx.append([r.y0, r.y1])
+
+        def box(col, y):
+            for i, (y0, y1) in enumerate(boxes[col]):
+                if y0 < y < y1 and any(r.height < 1.5 and r.width > 150 and abs(r.y0 - y0) < 2 and (r.x0 > mid) == col for r in strokes):
+                    return i
+
         def underlined(c):
             cx, by = (c['bbox'][0] + c['bbox'][2]) / 2, c['origin'][1]
             return any(.3 < u.y0 - by < 4 and u.x0 - .5 <= cx <= u.x1 + .5 for u in unders)
@@ -41,8 +57,12 @@ def lines(doc):
                     continue
                 t = ''
                 l_right = x1
+                prev = None
                 for s in l['spans']:
                     for c in s['chars']:
+                        if prev is not None and c['bbox'][0] - prev > 6:
+                            t += '\x02'
+                        prev = c['bbox'][2]
                         e = html.escape(c['c'], quote=False)
                         it = c['c'].strip() and (s['flags'] & 2 or slanted(c['origin']))
                         if c['c'] == '\xad':   # 원본에서 하이픈으로 보이는 글자
@@ -55,24 +75,46 @@ def lines(doc):
         right = {c: max((r[4] for r in rows if r[0] == c), default=0) for c in (False, True)}
 
         def join(buf, col):
-            s = ''.join(q[3] for q in sorted(buf, key=lambda q: q[2]))
+            buf = sorted(buf, key=lambda q: q[2])
+            s = buf[0][3]
+            for a, b in zip(buf, buf[1:]):
+                s += ('\x02' if b[2] - a[4] > 6 else '') + b[3]
             # 오른쪽 끝까지 못 간 줄은 문단 끝
             return s + ('\x01' if max(q[4] for q in buf) < right[col] - 10 else '')
         for col in (False, True):            # 같은 높이의 조각은 한 줄로
             cur = sorted((r for r in rows if r[0] == col), key=lambda r: (r[1], r[2]))
-            y, buf = None, []
+            y, buf, last = None, [], None
+            start = len(out)
             for r in cur:
                 if y is None or r[1] - y > 4:
                     if buf: out.append(join(buf, col))
                     buf, y = [], r[1]
                 buf.append(r)
             if buf: out.append(join(buf, col))
+            # 새 상자가 시작하는 줄에 표시
+            ys = []
+            for r in cur:
+                if not ys or r[1] - ys[-1] > 4:
+                    ys.append(r[1])
+            for i, yy in enumerate(ys):
+                k = box(col, yy)
+                if k is not None and k != last:
+                    out[start + i] = '\x03' + out[start + i]
+                last = k
     return out
 
 
-plain = lambda s: re.sub(r'<[^>]+>|\x01', '', s)
-squeeze = lambda s: re.sub(r'\s+', ' ', s).strip()
-para = lambda s: re.sub(r'(<br>)+$', '', squeeze(s.strip().rstrip('\x01').replace('\x01', '<br>')))
+plain = lambda s: re.sub(r'<[^>]+>|[\x01-\x04]', '', s)
+squeeze = lambda s: re.sub(r'\s+', ' ', s.replace('\x02', '').replace('\x03', '')).strip()
+def para(s):
+    parts = s.strip().rstrip('\x01').split('\x01')
+    out = parts[0]
+    for x in parts[1:]:
+        last = plain(out.split('\x01')[-1]).strip()
+        # 문장 중간의 긴 줄은 문단 끝이 아니다(제목·서명 같은 짧은 줄, 선지 목록은 줄을 바꾼다)
+        cut = len(last) < 45 or re.search(r'[.,?!:…”"’)\]]$', last) or re.match(r'\s*[①-⑤\[]', plain(x))
+        out += ('\x01' if cut else '') + x
+    return squeeze(out.replace('\x01', '<br>'))
 flat = lambda s: squeeze(s.replace('\x01', ''))
 
 L = lines(pymupdf.open(SRC))
@@ -88,25 +130,51 @@ qs, q, mode = [], None, None
 for t in L[:last_q]:
     p = plain(t).strip()
     if m := SRC_RE.match(p):
-        q = dict(src=m.groups(), body='', note='', ch=[], head=''); qs.append(q); mode = 'ask'
+        q = dict(src=m.groups(), body='', given='', sum='', note='', ch=[], head='', cols=[], boxes=0); qs.append(q); mode = 'ask'
     elif q is None:
         continue
     elif mode == 'ask':                      # 지시문은 두세 줄로 나뉘기도 한다
-        q['head'] += t.replace('\x01', '')
-        if m := Q_RE.match(plain(q['head']).strip()):
+        q['head'] += plain(t)
+        if m := Q_RE.match(q['head'].strip()):
             q['n'], q['ask'] = int(m[1]), squeeze(m[2] + (' ' + m[3] if m[3] else '')); mode = 'body'
-    elif (p[:1] and p[0] in CIRC) or (mode == 'ch' and not p.startswith('정답')):
-        # 한 줄에 선지가 두 개 이상인 배열도 있다
-        for part in re.split(f'(?=[{CIRC}])', t.replace('\x01', '')):
-            x = plain(part).strip()
-            if x[:1] and x[0] in CIRC:
-                q['ch'].append(part.replace(x[0], '', 1)); mode = 'ch'
-            elif x:
-                q['ch'][-1] += part
-    elif re.match(r'^\*+\S', p):
-        q['note'] += t.replace('\x01', ''); mode = 'note'
-    elif mode in ('body', 'note'):
-        q[mode] += t if mode == 'body' else t.replace('\x01', '')
+            ask = q['ask']
+            q['type'] = ('given' if '주어진' in ask else 'sum' if '요약' in ask else
+                         'none' if '밑줄 친 부분' in ask or '관계 없는' in ask else 'choice')
+            if q['type'] == 'given' and '순서' in ask: q['type'] = 'order'
+    else:
+        if '\x03' in t:
+            q['boxes'] += 1
+            if mode == 'note': mode = 'body'
+        t = t.replace('\x03', '')
+        kind_ = q['type']
+        if not p.replace('\uf000', '').strip():   # 요약문 화살표 줄
+            continue
+        second = q['boxes'] >= 2
+        if kind_ == 'sum' and re.match(r'^\(A\)\s*\(B\)', p):
+            q['cols'] = re.findall(r'\([A-C]\)', p); mode = 'body'
+        elif kind_ == 'choice' and re.match(r'^\(A\)\s*\(B\)\s*\(C\)$', p):
+            q['cols'] = re.findall(r'\([A-C]\)', p)
+        elif kind_ not in ('none', 'given') and ((p[:1] and p[0] in CIRC) or (mode == 'ch' and not p.startswith('정답'))):
+            # 한 줄에 선지가 두 개 이상인 배열도 있다
+            for part in re.split(f'(?=[{CIRC}])', t.replace('\x01', '')):
+                x = plain(part).strip()
+                if x[:1] and x[0] in CIRC:
+                    q['ch'].append(part.replace(x[0], '', 1)); mode = 'ch'
+                elif x:
+                    q['ch'][-1] += part
+        elif re.match(r'^\*+\s*[A-Za-z]', p):
+            q['note'] += t.replace('\x01', ''); mode = 'note'
+        elif mode == 'note':
+            q['note'] += t.replace('\x01', '')
+        elif kind_ == 'sum' and second:
+            q['sum'] += t
+        elif kind_ in ('given', 'order') and not second:
+            q['given'] += t
+        else:
+            if kind_ == 'order' and re.match(r'^\([ABC]\)', p):
+                t = '\x04' + t
+            q['body'] += t
+            q['rows_n'] = q.get('rows_n', 0) + 1
 
 ans, a = {}, None
 for t in L[first_a:]:
@@ -123,11 +191,25 @@ for t in L[first_a:]:
 n_src = sum(bool(SRC_RE.match(plain(t).strip())) for t in L)
 assert len(qs) == n_src == len(ans), ('문항 수', len(qs), n_src, len(ans))
 for q in qs:
-    everything = plain(q['body'] + ''.join(q['ch']) + ans.get(q.get('n'), {}).get('ko', ''))
+    q['given'] = q['given'].replace('\x01', '')   # 주어진 글은 한 문단
+    # 양쪽 정렬이 아닌 지문은 줄마다 짧게 끝나므로 문단 표시를 믿지 않는다
+    if q.get('rows_n', 0) >= 8 and q['body'].count('\x01') > q['rows_n'] * .4:
+        print('줄 끝 무시:', q['n'], q['body'].count('\x01'), q['rows_n'], file=sys.stderr)
+        q['body'] = q['body'].replace('\x01', '')
+    everything = plain(q['given'] + q['body'] + q['sum'] + ''.join(q['ch']) + ans.get(q.get('n'), {}).get('ko', ''))
     assert not re.search(r'20\d\d년 고\d.*모음집|유형별 모음집', everything), ('정답지 제목이 섞임', q)
-    assert q.get('ask') and q['body'] and len(q['ch']) == 5 and q['n'] in ans, q
+    t_ = q.get('type')
+    assert q.get('ask') and q['body'] and q['n'] in ans, q
+    assert len(q['ch']) == (0 if t_ in ('none', 'given') else 5), ('선지 수', q)
+    if t_ in ('sum', 'given', 'order'):
+        assert q['boxes'] == 2 and (q['sum'] if t_ == 'sum' else q['given']), ('상자 구분', q)
+    if t_ == 'order':
+        assert q['body'].count('\x04') == 3, ('(A)(B)(C) 구분', q)
+    if t_ == 'sum' or q['cols']:
+        q['rows'] = [[squeeze(x) for x in re.split(r'\x02|\s{2,}|…+|\.{3,}', c.replace('\x01', '')) if squeeze(x)] for c in q['ch']]
+        assert q['cols'] and all(len(r) == len(q['cols']) for r in q['rows']), ('표 칸 나눔', q['cols'], q['ch'])
 kind = re.sub(r'^.*모음집 \d[_ ]*', '', os.path.splitext(os.path.basename(SRC))[0]).strip(' ,')
-kind = {'의미추론': '의미 추론'}.get(kind, kind)
+kind = {'의미추론': '의미 추론', '빈칸': '빈칸 추론'}.get(kind, kind)
 year, grade = qs[0]['src'][0], qs[0]['src'][2]
 
 CSS = '''
@@ -159,7 +241,13 @@ h1 small{display:block;font-size:9pt;font-weight:500;color:var(--sub);letter-spa
 .en{font-family:"Times New Roman",Times,serif;word-break:normal}
 .body{font-size:11pt;line-height:1.55;text-align:justify}
 u{text-underline-offset:2px}
-.tight .body{font-size:10.2pt;line-height:1.42}.tight ol{font-size:9.8pt;line-height:1.3}
+.tight .body{font-size:10.2pt;line-height:1.42}
+.given{border:.3mm solid var(--acc);padding:2mm 3mm;margin-bottom:2.5mm}
+.abc{display:grid;grid-template-columns:7mm 1fr;margin-bottom:1.2mm}.abc b{font:700 10pt 'Times New Roman',serif;line-height:1.7}
+.arrow{text-align:center;color:var(--acc);font-size:12pt;line-height:1.2;margin:1mm 0}
+.ord{display:grid;grid-template-columns:repeat(3,1fr)}
+.tb li{display:grid;grid-template-columns:5mm 34mm 34mm;gap:1.8mm}.tb.c3 li{grid-template-columns:5mm 32mm 32mm 32mm}
+.tb .th span{color:var(--sub);font-size:9pt}.tight ol{font-size:9.8pt;line-height:1.3}
 .note{font-size:8.5pt;color:var(--sub);text-align:right;margin-top:1mm}
 ol{list-style:none;margin-top:3mm;font-size:10.5pt;line-height:1.4}
 li{display:flex;gap:1.8mm;margin-bottom:.9mm}
@@ -188,11 +276,34 @@ src = lambda q: f'{q["src"][0]}년 {int(q["src"][1])}월 {q["src"][2]} · {q["sr
 wr = '<div class="wr"></div>'
 
 
-def qhtml(q):
-    ch = ''.join(f'<li><span>{CIRC[i]}</span><span class="en">{flat(c)}</span></li>' for i, c in enumerate(q['ch']))
+def choices(q):
+    if not q['ch']:
+        return ''
+    if q['cols']:
+        cells = lambda r: ''.join(f'<span class="en">{x}</span>' for x in r)
+        head = '<li class="th"><span></span>' + cells(q['cols']) + '</li>'
+        rows = ''.join(f'<li><span>{CIRC[i]}</span>{cells(r)}</li>' for i, r in enumerate(q['rows']))
+        return f'<ol class="tb c{len(q["cols"])}">{head}{rows}</ol>'
+    ch = ''.join(f'<li><span>{CIRC[i]}</span><span class="en">{flat(c).replace(chr(2), "")}</span></li>' for i, c in enumerate(q['ch']))
+    return f'<ol class="{"ord" if q["type"] == "order" else ""}">{ch}</ol>'
+
+
+def passage(q):
     note = f'<p class="note">{flat(q["note"])}</p>' if q['note'] else ''
+    if q['type'] == 'order':
+        parts = [x for x in q['body'].split('\x04') if x.strip()]
+        abc = ''.join(f'<div class="abc"><b>{plain(x).strip()[:3]}</b><p class="en body">{para(x).replace(plain(x).strip()[:3], "", 1).strip()}</p></div>' for x in parts)
+        return f'<p class="en body given">{para(q["given"])}</p>{abc}{note}'
+    if q['type'] == 'given':
+        return f'<p class="en body given">{para(q["given"])}</p><p class="en body">{para(q["body"])}</p>{note}'
+    if q['type'] == 'sum':
+        return f'<p class="en body">{para(q["body"])}</p>{note}<div class="arrow">↓</div><p class="en body given">{para(q["sum"])}</p>'
+    return f'<p class="en body">{para(q["body"])}</p>{note}'
+
+
+def qhtml(q):
     return f'''<section class="q"><div class="top"><span class="n">{q["n"]}</span><span class="ask">{q["ask"]}</span><span class="src">{src(q)}</span></div>
-<div><p class="en body">{para(q["body"])}</p>{note}<ol>{ch}</ol></div>
+<div>{passage(q)}{choices(q)}</div>
 <aside class="side"><div class="box"><h3>내 답</h3><i></i></div><h3>글의 핵심을 우리말로</h3>{wr*3}<div class="gap"></div><h3>몰랐던 단어와 뜻</h3>{wr*5}</aside></section>'''
 
 

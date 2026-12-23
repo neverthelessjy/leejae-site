@@ -1,5 +1,6 @@
 """유형별 과제 A안 일괄 제작: 생성 -> PDF -> 대조 -> 저장. 윈도우 전용(render.ps1 사용).
 사용법: python batch.py <원본폴더> [유형 ...]     유형을 안 주면 1차분 8개 유형.
+2차분: 빈칸추론 빈칸 어법 어휘 무관한문장 순서 삽입문장 요약문
 결과: <원본폴더>/과제용 A안/<유형>/<연도>년 <학년> <유형> 과제.pdf (검사에 걸린 파일도 저장하고 목록으로 알린다)
 합본(쉼표로 여러 유형)은 파일명이 유형과 맞지 않아 자동으로 빠진다."""
 import collections, glob, os, re, shutil, subprocess, sys, tempfile
@@ -54,7 +55,7 @@ def check(src, out, kind):
         if f'{i} / {len(d)}' not in pg.get_text():
             bad.append(('잘림', i))
     key = dict(re.findall(r'(?m)^\s*(\d+)\)\s*([①-⑤])', a))
-    got = dict(re.findall(r'(\d)\s*([①-⑤])\s*20\d\d년', b))
+    got = dict(re.findall(r'(?<!\d)(\d+)\s*([①-⑤])\s*20\d\d년', b))
     if key != got:
         bad.append(('정답 불일치', key, got))
     if not any('NotoSansKR' in f[3] for pg in d for f in pg.get_fonts()) or not any(pg.get_images() for pg in d):
@@ -70,7 +71,7 @@ with ThreadPoolExecutor(4) as ex:
         if not pdf:
             print('실패', y, g, k, err)
             continue
-        k = '의미 추론' if k == '의미추론' else k
+        k = {'의미추론': '의미 추론', '빈칸추론': '빈칸 추론', '빈칸': '빈칸 추론', '무관한문장': '무관한 문장'}.get(k, k)
         if bad := check(f, pdf, k):
             print('확인 필요', y, g, k, bad)
         dst = os.path.join(SRC, '과제용 A안', k)
