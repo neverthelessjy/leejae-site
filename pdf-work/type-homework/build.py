@@ -1,0 +1,183 @@
+"""유형별 모음집 PDF -> 과제용 HTML. 사용법: python build.py <원본.pdf> <결과.html>
+원본 글자를 그대로 뽑아 다시 앉힌다(내용은 고치지 않음). 5지선다 유형 기준."""
+import html, os, re, sys
+import pymupdf
+
+SRC, OUT = sys.argv[1], sys.argv[2]
+HERE = os.path.dirname(os.path.abspath(__file__))
+ASSETS = os.path.relpath(os.path.join(HERE, '../../promo/assets'), os.path.dirname(os.path.abspath(OUT))).replace('\\', '/')
+CIRC = '①②③④⑤'
+
+
+def lines(doc):
+    """왼쪽 단 -> 오른쪽 단 순서로 (글자, 기울임 표시 포함) 줄을 돌려준다."""
+    out = []
+    for page in doc:
+        mid = page.rect.width / 2
+        rows = []
+        # 한글에서 만든 PDF는 기울임을 글꼴이 아니라 글자 행렬(Tm)로 표시한다
+        raw = page.read_contents().decode('latin1')
+        k = re.search(r'([\d.]+) [0.]+ [0.]+ -([\d.]+) [0.]+ [\d.]+ cm', raw)
+        kx, ky = (float(k[1]), float(k[2])) if k else (1, 1)
+        tms = [(float(m[2]) * kx, float(m[3]) * ky, abs(float(m[1])) > .1) for m in
+               re.finditer(r'[-\d.]+ [-\d.]+ ([-\d.]+) [-\d.]+ ([-\d.]+) ([-\d.]+) Tm', raw)]
+
+        def slanted(o):
+            near = [t for t in tms if abs(t[1] - o[1]) < 1.5 and t[0] <= o[0] + .3]
+            return bool(near) and max(near)[2]
+        for b in page.get_text('rawdict')['blocks']:
+            for l in b.get('lines', []):
+                x0, y0, x1, y1 = l['bbox']
+                if y0 < 80 or y0 > 770:      # 머리글·쪽번호
+                    continue
+                t = ''
+                for s in l['spans']:
+                    for c in s['chars']:
+                        e = html.escape(c['c'], quote=False)
+                        it = c['c'].strip() and (s['flags'] & 2 or slanted(c['origin']))
+                        t += f'<i>{e}</i>' if it else e
+                t = t.replace('</i><i>', '')
+                rows.append((x0 > mid, round((y0 + y1) / 2), x0, t))
+        rows.sort(key=lambda r: r[0])
+        for col in (False, True):            # 같은 높이의 조각은 한 줄로
+            cur = sorted((r for r in rows if r[0] == col), key=lambda r: (r[1], r[2]))
+            y, buf = None, []
+            for r in cur:
+                if y is None or r[1] - y > 4:
+                    if buf: out.append(''.join(q[3] for q in sorted(buf, key=lambda q: q[2])))
+                    buf, y = [], r[1]
+                buf.append(r)
+            if buf: out.append(''.join(q[3] for q in sorted(buf, key=lambda q: q[2])))
+    return out
+
+
+plain = lambda s: re.sub(r'<[^>]+>', '', s)
+squeeze = lambda s: re.sub(r'\s+', ' ', s).strip()
+
+L = lines(pymupdf.open(SRC))
+SRC_RE = re.compile(r'^(20\d\d)_(\d+)월_(고\d)_(.+)_(\d+(?:[-~]\d+)?)$')
+Q_RE = re.compile(r'^\s*(\d+)\.\s*(.+?)\d+\)\s*$')
+A_RE = re.compile(r'^\s*(\d+)\)\s*([①-⑤])\s*$')
+first_a = next(i for i, t in enumerate(L) if A_RE.match(plain(t)))
+# 정답지 제목("2025년 고1 ... / 유형별 모음집 2 정답 / 유형")은 문제 쪽에 넣지 않는다
+last_q = next((i for i, t in enumerate(L[:first_a]) if re.match(r'^20\d\d년 고\d', plain(t).strip())), first_a)
+
+qs, q, mode = [], None, None
+for t in L[:last_q]:
+    p = plain(t).strip()
+    if m := SRC_RE.match(p):
+        q = dict(src=m.groups(), body='', note='', ch=[]); qs.append(q); mode = 'ask'
+    elif q is None:
+        continue
+    elif mode == 'ask' and (m := Q_RE.match(p)):
+        q['n'], q['ask'] = int(m[1]), m[2]; mode = 'body'
+    elif p[:1] and p[0] in CIRC:
+        q['ch'].append(t.strip()[1:] + (' ' if t.endswith(' ') else '')); mode = 'ch'
+    elif mode == 'ch' and len(q['ch']) < 6 and not p.startswith('정답'):
+        q['ch'][-1] += t
+    elif re.match(r'^\*+\S', p):
+        q['note'] += t; mode = 'note'
+    elif mode in ('body', 'note'):
+        q[mode] += t
+
+ans, a = {}, None
+for t in L[first_a:]:
+    p = plain(t).strip()
+    if m := A_RE.match(p):
+        a = ans[int(m[1])] = dict(key=m[2], ko='', voc=''); mode = 'ko'
+    elif p == '[어휘와 어구]':
+        mode = 'voc'
+    else:
+        a[mode] += t
+
+for q in qs:
+    assert not re.search('[가-힣]', plain(q['body'] + ''.join(q['ch']))), q
+    assert q.get('ask') and q['body'] and len(q['ch']) == 5 and q['n'] in ans, q
+kind = re.sub(r'^.*모음집 \d[_ ]*', '', os.path.splitext(os.path.basename(SRC))[0]).strip(' ,')
+year, grade = qs[0]['src'][0], qs[0]['src'][2]
+
+CSS = '''
+@font-face{font-family:NK;font-weight:400;src:url(A/fonts/NotoSansKR-400.ttf)}
+@font-face{font-family:NK;font-weight:500;src:url(A/fonts/NotoSansKR-500.ttf)}
+@font-face{font-family:NK;font-weight:700;src:url(A/fonts/NotoSansKR-700.ttf)}
+@font-face{font-family:NK;font-weight:900;src:url(A/fonts/NotoSansKR-900.ttf)}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#17202b;--acc:#1f4fa3;--soft:#edf2fa;--line:#b9c3d1;--sub:#5a6675}
+body{font-family:NK,sans-serif;color:var(--ink);font-size:9pt;-webkit-print-color-adjust:exact;word-break:keep-all}
+.pg{width:210mm;height:297mm;padding:11mm 13mm 9mm;display:flex;flex-direction:column;break-after:page;overflow:hidden}
+.pg:last-child{break-after:auto}
+header{display:flex;align-items:flex-end;gap:5mm;padding-bottom:3.5mm;border-bottom:.7mm solid var(--ink)}
+header img{height:17mm}
+h1{font-size:23pt;font-weight:900;line-height:1.1;letter-spacing:-.02em}
+h1 small{display:block;font-size:9pt;font-weight:500;color:var(--sub);letter-spacing:0;margin-bottom:1.2mm}
+.me{margin-left:auto;display:grid;grid-template-columns:36mm 36mm;gap:2.5mm 4mm;font-size:8.5pt;font-weight:500}
+.me div{border-bottom:.25mm solid var(--ink);height:6.5mm;display:flex;align-items:flex-end;padding-bottom:.8mm}
+.me b{margin-left:auto;font-weight:500}
+.run{display:flex;justify-content:space-between;font-size:8.5pt;font-weight:500;color:var(--sub);padding-bottom:2mm;border-bottom:.7mm solid var(--ink)}
+.run b{color:var(--ink);font-weight:700}
+.q{flex:1;display:grid;grid-template-columns:1fr 47mm;gap:0 6mm;padding-top:5mm;align-content:start}
+.q+.q{border-top:.25mm solid var(--line)}
+.top{grid-column:1/-1;display:flex;align-items:baseline;gap:3mm;margin-bottom:2.5mm}
+.n{font-size:19pt;font-weight:900;color:var(--acc);line-height:1}
+.ask{font-size:10pt;font-weight:700}
+.src{margin-left:auto;font-size:8pt;color:var(--sub)}
+.en{font-family:"Times New Roman",Times,serif;word-break:normal}
+.body{font-size:11pt;line-height:1.55;text-align:justify}
+.note{font-size:8.5pt;color:var(--sub);text-align:right;margin-top:1mm}
+ol{list-style:none;margin-top:3mm;font-size:10.5pt;line-height:1.4}
+li{display:flex;gap:1.8mm;margin-bottom:.9mm}
+li span:first-child{font-family:NK}
+.side{background:var(--soft);padding:3.5mm;display:flex;flex-direction:column;align-self:stretch}
+.side h3{font-size:8.5pt;font-weight:700;color:var(--acc)}
+.box{display:flex;align-items:center;justify-content:space-between;margin-bottom:4mm}
+.box i{width:13mm;height:9mm;background:#fff;border:.35mm solid var(--acc)}
+.wr{height:7.2mm;border-bottom:.2mm solid var(--line)}
+.side h3+.wr{height:6.5mm}
+.gap{height:4mm}
+footer{margin-top:auto;padding-top:2mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--sub)}
+.keys{display:flex;flex-wrap:wrap;gap:2mm 8mm;background:var(--soft);padding:3mm 4mm;margin:4mm 0 5mm;font-size:11pt;font-weight:700}
+.keys span b{color:var(--acc);margin-right:2mm;font-weight:900}
+.sol{columns:2;column-gap:8mm;column-rule:.2mm solid var(--line);column-fill:balance}
+.s{break-inside:avoid;margin-bottom:6mm}
+.s h2{font-size:12pt;font-weight:900;margin-bottom:1.5mm}.s h2 b{color:var(--acc);margin-right:2.5mm}
+.s h2 small{font-size:8pt;font-weight:400;color:var(--sub);margin-left:2mm}
+.s p{font-size:9pt;line-height:1.65}
+.v{margin-top:2mm;padding-top:2mm;border-top:.2mm solid var(--line);font-size:8.5pt;line-height:1.6}
+.v span{display:inline-block;margin-right:3mm}.v b{font-weight:700}
+'''.replace('A/', ASSETS + '/')
+
+title = f'{year}년 {grade} 학력평가'
+src = lambda q: f'{q["src"][0]}년 {int(q["src"][1])}월 {q["src"][2]} · {q["src"][3]} {q["src"][4]}번'
+wr = '<div class="wr"></div>'
+
+
+def qhtml(q):
+    ch = ''.join(f'<li><span>{CIRC[i]}</span><span class="en">{squeeze(c)}</span></li>' for i, c in enumerate(q['ch']))
+    note = f'<p class="note">{squeeze(q["note"])}</p>' if q['note'] else ''
+    return f'''<section class="q"><div class="top"><span class="n">{q["n"]}</span><span class="ask">{q["ask"]}</span><span class="src">{src(q)}</span></div>
+<div><p class="en body">{squeeze(q["body"])}</p>{note}<ol>{ch}</ol></div>
+<aside class="side"><div class="box"><h3>내 답</h3><i></i></div><h3>글의 핵심을 우리말로</h3>{wr*3}<div class="gap"></div><h3>몰랐던 단어와 뜻</h3>{wr*5}</aside></section>'''
+
+
+def voc(v):
+    items = [squeeze(x) for x in v.split('•') if x.strip()]
+    r = ''
+    for x in items:
+        m = re.match(r"^([A-Za-z~\-'’ .,()/]+?)\s+([가-힣(~].*)$", x)
+        r += f'<span><b>{m[1]}</b> {m[2]}</span>' if m else f'<span>{x}</span>'
+    return f'<div class="v">{r}</div>' if r else ''
+
+
+pages = [qs[i:i + 2] for i in range(0, len(qs), 2)]
+foot = lambda i: f'<footer><span>이재, 영어</span><span>{i} / {len(pages) + 1}</span></footer>'
+H = ''
+for i, g in enumerate(pages, 1):
+    head = f'''<header><img src="{ASSETS}/leejae-logo-bubble-black.png"><h1><small>{title} 유형별 과제</small>{kind}</h1>
+<div class="me"><div>이름</div><div>반</div><div>제출일</div><div>맞은 개수<b>/ {len(qs)}</b></div></div></header>''' if i == 1 else f'<div class="run"><b>{kind}</b><span>{title} 유형별 과제</span></div>'
+    H += f'<div class="pg">{head}{"".join(map(qhtml, g))}{foot(i)}</div>'
+keys = ''.join(f'<span><b>{q["n"]}</b>{ans[q["n"]]["key"]}</span>' for q in qs)
+sol = ''.join(f'<div class="s"><h2><b>{q["n"]}</b>{ans[q["n"]]["key"]}<small>{src(q)}</small></h2><p>{squeeze(ans[q["n"]]["ko"]).replace("[해석] ", "", 1)}</p>{voc(ans[q["n"]]["voc"])}</div>' for q in qs)
+H += f'<div class="pg"><div class="run"><b>{kind} 정답과 해석</b><span>{title} 유형별 과제</span></div><div class="keys">{keys}</div><div class="sol">{sol}</div>{foot(len(pages) + 1)}</div>'
+open(OUT, 'w', encoding='utf-8').write(f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>{title} {kind} 과제</title><style>{CSS}</style><body>{H}</body></html>')
+print(len(qs), '문항', kind)
