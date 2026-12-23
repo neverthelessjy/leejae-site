@@ -2,7 +2,7 @@
 import re, sys, pathlib
 HERE = pathlib.Path(__file__).parent
 W = HERE / sys.argv[1]; sys.path.insert(0, str(W)); sys.dont_write_bytecode = True
-from data import WEEK, TOPIC, UNITS
+from data import WEEK, TOPIC, UNITS, CONTENTS, COVER_EX
 A = "../../../promo/assets"
 CSS = """
 @font-face{font-family:NK;font-weight:400;src:url(A/fonts/NotoSansKR-400.ttf)}
@@ -38,7 +38,7 @@ h2 small{font-size:8.8pt;font-weight:500;color:var(--mute)}
 .pt .k{width:6mm;height:6mm;border-radius:50%;background:var(--ink);color:#fff;font-size:9pt;font-weight:700;text-align:center;line-height:5.8mm}
 .pt h3{font-size:12.5pt;font-weight:700;line-height:1.35}
 .pt p{font-size:10pt;line-height:1.7;color:#3b3834;margin-top:1mm}
-.ex{font-size:12.5pt;line-height:2.1;margin-top:1.5mm}
+.ex{white-space:nowrap;font-size:11.8pt;line-height:2.1;margin-top:1.5mm}
 .ex .s1{font-weight:700;border-bottom:1.6pt solid var(--acc)}
 .ex .m{color:#8c867e}
 .bl{display:inline-block;min-width:27mm;height:6.4mm;border-bottom:.7pt solid var(--ink);vertical-align:baseline;font:700 7pt/6mm NK;color:var(--acc);text-align:left;background:#fbf1f1;padding-left:1mm}
@@ -68,60 +68,100 @@ table.r{border-collapse:collapse;margin-top:2.5mm;font-size:9.4pt;width:128mm}
 .a b.v{font-size:9pt}.a .en{font-size:10.2pt;line-height:1.4;font-weight:700}
 .a p{color:#4b4742}
 .gap{height:3mm}
-.cv{background:#f6f1ec;padding:80px 84px 80px 150px;font-family:NK}
-.cv .top{display:flex;justify-content:space-between;align-items:flex-end;font:700 14px "Times New Roman",serif;letter-spacing:.1em;padding-bottom:20px;border-bottom:2px solid var(--ink)}
 .jua{font-family:Jua,sans-serif;font-weight:400}
-.cv .top .jua{font-size:34px;line-height:1;color:var(--acc);letter-spacing:0}
-.cv .mid{flex:1;display:flex;flex-direction:column;justify-content:center}
-.cv .bot{display:flex;justify-content:space-between;align-items:flex-end}
-.cv .bot .jua{font-size:30px;line-height:1.5}
+.cv{padding:0;background:#f7f1ea}
+.cv .up{background:var(--acc);color:#f7f1ea;height:186mm;padding:17mm 20mm 0;position:relative}
+.cv .top{display:flex;justify-content:space-between;align-items:center;font:700 11pt "Times New Roman",serif;letter-spacing:.1em}
+.cv .wk{background:#f7f1ea;color:var(--acc);font-size:21pt;line-height:1;padding:2.6mm 5mm 2.2mm;border-radius:2mm;letter-spacing:0}
+.cv .t1{font-size:122pt;line-height:1;margin-top:21mm;margin-left:-1mm}
+.cv .t2{font-size:47pt;line-height:1.2;margin-top:3mm}
+.cv .ex{position:absolute;left:20mm;right:20mm;bottom:17mm;font-size:18pt;margin:0;padding-top:0;--c:#f7f1ea;white-space:nowrap}
+.cv .ex .m{color:#e3b9bd}.cv .ex .v{background:#f7f1ea;border-color:#f7f1ea;min-width:33mm;height:9mm}
+.cv .dn{flex:1;padding:12mm 20mm 17mm;display:flex;justify-content:space-between;align-items:flex-end}
+.cv .toc{align-self:flex-start}
+.cv .toc div{display:flex;align-items:baseline;gap:5mm;font-size:13pt;font-weight:700;line-height:2.05}
+.cv .toc span{font:700 15pt "Times New Roman",serif;color:var(--acc);width:8mm}
+.unit{writing-mode:vertical-rl;font-size:7.5pt;font-weight:900;letter-spacing:.16em;line-height:1;color:var(--acc);height:11.5mm}
+.badge{margin-left:auto;display:flex;align-items:center;font-size:9pt;font-weight:700;white-space:nowrap}
+.badge b{background:var(--acc);color:#fff;padding:1.3mm 3mm;border-radius:1.2mm 0 0 1.2mm}
+.badge span{background:#f3dfe0;color:var(--acc);padding:1.3mm 3mm;border-radius:0 1.2mm 1.2mm 0}
+.con .warm{background:#f6e6e6;border-top:1.6mm solid var(--acc);border-radius:0;padding:4.5mm 7mm 5mm}
+.con h2{color:var(--acc);font-size:13pt}
+.con h2 small{color:var(--ink)}
+.tag{width:6.4mm;height:5.6mm;background:var(--acc);color:#fff;font:700 9.5pt/5.6mm NK;padding-left:1.6mm;clip-path:polygon(0 0,76% 0,100% 50%,76% 100%,0 100%)}
+.con .warm .i{grid-template-columns:9mm 1fr}
+.con .warm .tag{margin-top:.6mm}
+.con .fix i{border-color:#a98587}
+.clue{flex:1;border:.7pt dashed #c08a90;border-top:0;border-radius:0 0 6mm 6mm;padding:5mm 7mm 6mm;display:flex;flex-direction:column;justify-content:space-between}
+.pt .tag{margin-top:.8mm}
+.pt h3{line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:1.2mm;margin-top:1.8mm}
+.chips span{border:.7pt solid #c08a90;color:var(--acc);border-radius:1mm;font-size:8.3pt;font-weight:500;line-height:1;padding:1.1mm 1.9mm 1.2mm}
+.ex{position:relative;--c:var(--acc);padding-bottom:7mm;line-height:1.6;margin-top:3.5mm}
+.ex .s1,.ex .v{position:relative}
+.ex .v{display:inline-block;min-width:26mm;height:6.6mm;border-bottom:.7pt solid var(--ink);background:#fbf1f1;font:700 7pt/6mm NK;color:var(--acc);padding-left:1mm;vertical-align:-1mm}
+.ex .s1{border-bottom-color:var(--c)}
+.ex .s1::after,.ex .v::after{position:absolute;top:calc(100% + .8mm);font:700 8.5pt/1 "Times New Roman",serif;color:var(--c)}
+.ex .s1::after{content:"S";left:0}.ex .v::after{content:"V";left:50%}
+.ex svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.ex path{fill:none;stroke:var(--c);stroke-width:.9pt}
+.con table.r{width:134mm;margin-top:3mm}
+.con .r td:first-child[rowspan]{background:#f6e6e6;font-weight:700;color:var(--acc)}
+.con .warn{border:0;background:var(--soft);border-radius:1.5mm;padding:3mm 5mm;grid-template-columns:17mm 1fr}
+.con .warn>b{background:#d9622b;color:#fff;font-size:8.6pt;line-height:1;padding:1.5mm 2.6mm 1.6mm;border-radius:1mm;align-self:start;justify-self:start;margin-top:1.1mm}
 """.replace("url(A", f"url({A}")
 wm = f'<img class="wm" src="{A}/leejae-logo-bubble-black.png">'
 def tx(s):
     s = re.sub(r"__(.+?)__", r"<u>\1</u>", s)
-    s = re.sub(r"<(s1|m)>(.+?)</\1>", r'<span class="\1">\2</span>', s)
+    s = re.sub(r"<(s1|m|v)>(.*?)</\1>", r'<span class="\1">\2</span>', s)
     return re.sub(r"\{(\d)\}", r'<span class="bl">\1</span>', s)
 pn = 0
-def page(body, u=None, name=""):
+def page(body, cls=""):
     global pn; pn += 1
     foot = f'<div class="foot"><span>Secret 문법과 서술형 · {WEEK}주차 {TOPIC}</span><b>{pn}</b></div>'
-    return f'<section class="pg">{wm}{body}{foot}</section>'
-def head(u, name): return f'<div class="head"><span class="n">{u["no"]:02d}</span><h1>{u["title"]}</h1><span class="w">{name}</span></div>'
+    return f'<section class="pg {cls}">{wm}{body}{foot}</section>'
+def head(u, a, z): return f'<div class="head"><span class="unit">UNIT</span><span class="n">{u["no"]:02d}</span><h1>{u["title"]}</h1><div class="badge"><b>{a}</b><span>{z}</span></div></div>'
 gl = lambda g: f'<span class="gl">* {g}</span>' if g else ""
 meta = lambda s, h: (f'<span class="src">{s}</span>' if s else "") + ('<span class="hard">고난도</span>' if h else "")
 def concept(u):
-    b = head(u, "개념") + f'<p class="lead">{u["lead"]}</p><div class="warm"><h2>먼저 풀어 보기 <small>{u["warm_ask"]}</small></h2>'
+    b = head(u, "개념", TOPIC) + f'<p class="lead">{u["lead"]}</p><div class="warm"><h2>먼저 풀어 보기 <small>{u["warm_ask"]}</small></h2>'
     for i, (s, g) in enumerate(u["warm"], 1):
-        b += f'<div class="i"><span class="num">{i}</span><div><span class="en">{s}</span><div class="fix"><i></i>→<i></i>{gl(g)}</div></div></div>'
-    b += '</div><div class="pts">'
+        b += f'<div class="i"><span class="tag">{i}</span><div><span class="en">{s}</span><div class="fix"><i></i>→<i></i>{gl(g)}</div></div></div>'
+    b += '</div><div class="clue"><h2>답을 찾는 열쇠</h2>'
     for i, p in enumerate(u["points"], 1):
-        t = ""
+        t = ""; ch = "".join(f"<span>{c}</span>" for c in p.get("chips", []))
         if "table" in p:
             t = '<table class="r">' + "".join("<tr>" + (f'<td rowspan="{len(p["table"])}">{r[0]}</td>' if r[0] else "") + "".join(f"<td>{tx(c)}</td>" for c in r[1:]) + "</tr>" for r in p["table"]) + "</table>"
-        b += f'<div class="pt"><span class="k">{i}</span><div><h3>{p["t"]}</h3><p>{p["d"]}</p>{t}<div class="ex en">{tx(p["ex"])}</div></div></div>'
+        b += f'<div class="pt"><span class="tag">{i}</span><div><h3>{p["t"]}</h3><p>{p["d"]}</p><div class="chips">{ch}</div>{t}<div class="ex en">{tx(p["ex"])}</div></div></div>'
     w = u["warn"]
-    return page(b + f'<div class="warn"><b>주의</b><div><b>{w[0]}</b>{tx(w[1])}<br><span class="en" style="font-size:11.5pt">{w[2]}</span></div></div></div>')
+    return page(b + f'<div class="warn"><b>주의</b><div><b>{w[0]}</b>{tx(w[1])}<br><span class="en" style="font-size:11.5pt">{w[2]}</span></div></div></div>', "con")
 def test1(u):
-    b = head(u, "Test 1 · 어법") + f'<p class="ask">{u["t1_ask"]}</p><div class="items">'
+    b = head(u, "Test 1", "어법") + f'<p class="ask">{u["t1_ask"]}</p><div class="items">'
     for i, (s, src, g, h, *_ ) in enumerate(u["t1"], 1):
         b += f'<div class="it"><span class="num">{i}</span><div><div class="q en">{tx(s)}{meta(src,h)}</div><div class="ans">{u["cue"]}<i></i><span class="ox">◯✕</span>고치기<i></i></div>{"<div style=text-align:right>"+gl(g)+"</div>" if g else ""}</div></div>'
     return page(b + "</div>")
 def test2(u):
-    b = head(u, "Test 2 · 조건 영작") + f'<p class="ask">{u["t2_ask"]} <span class="cond">조건: {u["t2_cond"]}</span></p><div class="items">'
+    b = head(u, "Test 2", "조건 영작") + f'<p class="ask">{u["t2_ask"]} <span class="cond">조건: {u["t2_cond"]}</span></p><div class="items">'
     for i, (k, w, f, src, g, h, *_ ) in enumerate(u["t2"], 1):
         rows = "".join('<div class="wr en">' + ("" if j else "→ ") + "".join("<i></i>" if x == "___" else f"<span>{x.strip()}</span>" if x.strip() else "" for x in re.split(r"(___)", r)) + "</div>" for j, r in enumerate(f.split("|")))
         b += f'<div class="it"><span class="num">{i}</span><div><div class="ko">{k}{meta(src,h)}</div><div class="wd en">{w}</div>{rows}{"<div style=text-align:right;margin-top:1mm>"+gl(g)+"</div>" if g else ""}</div></div>'
     return page(b + "</div>")
 def answers(u):
-    b = head(u, "정답과 해설") + '<div class="cols"><div class="ah">개념</div>'
+    b = head(u, "정답", "해설") + '<div class="cols"><div class="ah">개념</div>'
     b += f'<div class="a"><span></span><div><b class="v">빈칸</b> ' + " · ".join(f'<span class="acc">{i}</span> {x}' for i, x in enumerate(u["blanks"], 1)) + "<br><b class=v>먼저 풀어 보기</b> " + " · ".join(f'<span class="acc">{i}</span> {x}' for i, x in enumerate(u["warm_ans"], 1)) + '</div></div><div class="gap"></div><div class="ah">Test 1 어법</div>'
     for i, t in enumerate(u["t1"], 1): b += f'<div class="a"><span class="num">{i}</span><div><b class="v">{t[4]}</b><br>{t[5]}<p>{t[6]}</p></div></div>'
     b += '<div class="gap"></div><div class="ah">Test 2 조건 영작</div>'
     for i, t in enumerate(u["t2"], 1): b += f'<div class="a"><span class="num">{i}</span><div><span class="en">{t[6]}</span><br>{t[7]}</div></div>'
     return page(b + '<p style="font-size:7.5pt;color:#66615b;margin-top:4mm">문항 출처: RANK 77 고등 영어 서술형(쎄듀)</p></div>')
-logo = f'<img src="{A}/leejae-logo-bubble-black.png" style="width:78px;display:block">'
-cover = f'''<section class="pg cv"><div class="top"><span>GRAMMAR &amp; WRITING</span><span class="jua">{WEEK}주차</span></div>
-<div class="mid jua"><span class="acc" style="font-size:150px;line-height:1.05">Secret</span><span style="font-size:112px;line-height:1.2">문법과</span><span style="font-size:112px;line-height:1.2">서술형</span></div>
-<div class="bot"><div class="jua">틀린 곳을 찾고,<br>바르게 쓴다.</div>{logo}</div></section>'''
+cover = f'''<section class="pg cv"><div class="up"><div class="top"><span>GRAMMAR &amp; WRITING</span><span class="jua wk">{WEEK}주차</span></div>
+<div class="jua t1">Secret</div><div class="jua t2">문법과 서술형</div><div class="ex en">{tx(COVER_EX)}</div></div>
+<div class="dn"><div class="toc">{"".join(f"<div><span>{i:02d}</span>{t}</div>" for i, t in enumerate(CONTENTS, 1))}</div><img src="{A}/leejae-logo-bubble-black.png" style="width:25mm;display:block"></div></section>'''
+# 수식어구에서 주어로 가는 화살표
+JS = """<script>document.fonts.ready.then(()=>document.querySelectorAll('.ex').forEach(e=>{
+const o=e.getBoundingClientRect(),s=e.querySelector('.s1'),ms=[...e.querySelectorAll('.m')];if(!s||!ms.length)return;
+const r=s.getBoundingClientRect(),mm=96/25.4;let d='';
+ms.forEach((m,i)=>{const q=m.getBoundingClientRect(),x=q.left+q.width/2-o.left,y0=q.bottom-o.top,b=r.bottom-o.top+(3.4+i*2.6)*mm,
+t=r.right-o.left-(2+i*3)*mm,y1=r.bottom-o.top+1*mm;d+=`M${x} ${y0}V${b}H${t}V${y1}M${t-3} ${y1+4}L${t} ${y1}L${t+3} ${y1+4}`});
+e.insertAdjacentHTML('beforeend','<svg><path d="'+d+'"/></svg>')}))</script>"""
 html = "".join(concept(u) + test1(u) + test2(u) for u in UNITS) + "".join(answers(u) for u in UNITS)
-(W / "secret.html").write_text(f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>Secret 문법과 서술형 {WEEK}주차</title><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet"><style>{CSS}</style><body>{cover}{html}</body></html>', encoding="utf-8")
+(W / "secret.html").write_text(f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>Secret 문법과 서술형 {WEEK}주차</title><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet"><style>{CSS}</style><body>{cover}{html}{JS}</body></html>', encoding="utf-8")
