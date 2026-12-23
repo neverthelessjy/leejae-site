@@ -118,6 +118,17 @@ def para(s):
 flat = lambda s: squeeze(s.replace('\x01', ''))
 
 L = lines(pymupdf.open(SRC))
+if os.environ.get('ONLY'):   # 합본에는 다음 유형의 제목과 저작권 안내문이 문항 뒤에 섞여 있다
+    heads = {h.strip().replace(' ', '') for h in os.path.splitext(os.path.basename(SRC))[0].split('모음집', 1)[1].lstrip(' _0123456789').split(',')}
+    kept, legal = [], False
+    for t in L:
+        p = re.sub(r'<[^>]+>|[\x01-\x04]', '', t).strip()
+        legal = legal or p.startswith('본 자료는')
+        if not legal and p.replace(' ', '') not in heads:
+            kept.append(t)
+        if legal and '금지하' in p + (kept[-1] if kept else '') or legal and p.endswith('있습니다.'):
+            legal = not p.endswith('있습니다.')
+    L = kept
 SRC_RE = re.compile(r'^(20\d\d)_(\d+)월_(고\d)_(.+)_(\d+(?:[-~]\d+)?)$')
 Q_RE = re.compile(r'^\s*(\d+)\.\s*(.+?)\s*\d+\)\s*(\[\d\s*점\])?$')
 TITLE_RE = re.compile(r'^20\d\d년 고\d|유형별 모음집|^정답$')
@@ -190,6 +201,11 @@ for t in L[first_a:]:
 
 n_src = sum(bool(SRC_RE.match(plain(t).strip())) for t in L)
 assert len(qs) == n_src == len(ans), ('문항 수', len(qs), n_src, len(ans))
+if only := os.environ.get('ONLY'):   # 합본에서 원래 문항 번호(29,30 등)만 뽑고 1번부터 다시 매긴다
+    qs = [q for q in qs if q['src'][4] in only.split(',')]
+    ans = {i: ans[q['n']] for i, q in enumerate(qs, 1)}
+    for i, q in enumerate(qs, 1):
+        q['n'] = i
 for q in qs:
     q['given'] = q['given'].replace('\x01', '')   # 주어진 글은 한 문단
     # 양쪽 정렬이 아닌 지문은 줄마다 짧게 끝나므로 문단 표시를 믿지 않는다
@@ -210,6 +226,7 @@ for q in qs:
         assert q['cols'] and all(len(r) == len(q['cols']) for r in q['rows']), ('표 칸 나눔', q['cols'], q['ch'])
 kind = re.sub(r'^.*모음집 \d[_ ]*', '', os.path.splitext(os.path.basename(SRC))[0]).strip(' ,')
 kind = {'의미추론': '의미 추론', '빈칸': '빈칸 추론'}.get(kind, kind)
+kind = os.environ.get('KIND') or kind
 year, grade = qs[0]['src'][0], qs[0]['src'][2]
 
 CSS = '''
