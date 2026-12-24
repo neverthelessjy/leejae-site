@@ -60,6 +60,8 @@ def an(no,a,ko,why,trap,o,chk=''):
     return f"<div class=an><div><b>{no}</b><span class=chip>{a}</span></div><div>{s('확인',chk)}{s('해석',ko)}{s('풀이',why)}{s('오답 함정',trap)}{s('선택지 해석',o,' class=o')}</div></div>"
 def content(wk):
     D=load(wk);d=fz.open(f'{DRV}/{D.SRC}');T=tests(d,D);K=keys(d,D);assert len(T)==len(K)==len(D.KEY),(len(T),len(K),len(D.KEY))
+    for n,x,y in D.FIX:   # 원본 해석을 고친 곳
+        k=K[n-1];assert k[1].count(x)==1,(n,x,k[1].count(x));K[n-1]=(k[0],k[1].replace(x,y))
     G=[ex(d,g['page'],'가장 적절한 것은?',r'Q1|UNIT|\Z') for g in D.GUIDES]
     P=[]
     for q in D.PATTERNS:

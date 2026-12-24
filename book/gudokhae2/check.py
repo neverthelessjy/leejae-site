@@ -10,6 +10,7 @@ q0=2+len(G)+2*len(P)
 for i,(t,k) in enumerate(zip(T,K)):   # 문항 쪽: 지문·선지가 제 쪽에, 정답이 정답표에
     if any(N(x) not in pg[q0+i] for x in [t['p']]+t['op']) or len(t['op'])!=5: print('!! 문항',i+1);bad+=1
     if f'{i+1:02d}{k[0]}' not in pg[q0+len(T)]: print('!! 정답표',i+1);bad+=1
+    if N(k[1]) not in ''.join(pg[q0+len(T):]): print('  해석이 쪽을 넘거나 빠짐',i+1)
     for v in D.KEY[i]['voc'].split(';'):   # 단어장의 낱말이 지문에 있는지(활용형은 앞 네 글자로 본다)
         w=[x for x in re.findall('[A-Za-z]+',v.split('=')[0]) if len(x)>2 and x not in('ing','upon')]
         if any(x[:4].lower() not in t['p'].lower()+t['note'] for x in w): print('  단어 확인',i+1,v)
