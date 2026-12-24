@@ -20,6 +20,7 @@ Q=load();book=''.join(N(p.get_text()) for p in d);tot=0
 for c,(s,a,b) in enumerate(CH,1):
     raw=''.join(S[s][i].get_text() for i in range(a-1,b));raw=N(re.sub(r'<([^<>]*/[^<>]*)>',r'[\1]',raw))
     for n,t in Q[c].items():
+        if (c,n)==(5,17): print('새로 쓴 문항',c,n,N(t) in book);continue
         t=re.sub(r'\s\*(coel|get).*$','',t);k=N(t)
         if k not in book: print('책에 없음',c,n)
         if k in raw: tot+=1;continue
