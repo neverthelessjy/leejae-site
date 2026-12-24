@@ -1,0 +1,24 @@
+/* 통합본 본문에서 style.css 에 더하는 것 */
+.tx{font-size:9.2pt;line-height:1.6;margin-bottom:1.6mm}
+.sec+.sec{margin-top:0}.sec h3{margin-bottom:1.4mm}
+.tb{margin-bottom:2mm}.tb td{padding:1.1mm 3mm 1.1mm 0}.tb td:last-child{padding-right:0}.tb .d{line-height:1.75;font-size:10pt}.tb .d.s{font-size:9.6pt}
+.tb small{color:var(--g);font-size:8pt}
+.nn td.n{width:7mm;color:var(--k)}
+.ev td.en{width:58%;font:500 9.4pt/1.4 var(--en)}.two .ev td.en{width:58%}
+.e{font-family:var(--en);font-size:1.05em}
+.eq.sub{font-size:11pt;gap:2mm;margin:1.5mm 0 3mm}
+.exs>div{border-top:.2mm solid var(--l);padding:.8mm 0 1.2mm}.exs>div:first-child{border-top:.35mm solid var(--k)}.exs{border-bottom:.35mm solid var(--k);margin-bottom:2mm}
+.exs .d{font-size:10.4pt;line-height:1.85}.exs small{display:block;font-size:8.4pt;color:var(--g);line-height:1.4}
+.exs.c2{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm}.exs.c2>div:nth-child(2){border-top:.35mm solid var(--k)}
+.in .note{position:absolute}
+.ck s.w{width:30mm;border:0;border-bottom:.25mm solid #999;border-radius:0}.ck .gap{width:3mm}
+.q .s small{display:block;font:400 8pt/1.5 NK;color:var(--g)}
+.toc .r .c{font-size:9pt}.toc .r{height:27mm}
+.op .leg div.tp{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm 6mm}.op .leg div.tp p{font-size:9.6pt;line-height:1.5;font-weight:500}
+.op .where{margin-top:7mm;font-size:9pt!important;color:var(--g)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm;font-size:7.9pt;line-height:1.46}
+.cols .an{columns:auto;display:block}
+.wn table{margin-top:5mm}.wn td{height:12.6mm}.wn tr:first-child td{height:8mm;font-weight:700}
+.use h2{margin-bottom:7mm;font-size:26pt}.use .st{display:grid;grid-template-columns:13mm 1fr;border-top:.25mm solid var(--l);padding:4.5mm 0}.use .st i{font:900 17pt/1.1 NK}.use .st p{font-size:9.8pt;line-height:1.7}
+.con{display:flex;flex-direction:column}.con>*{flex:none}.con>.rh,.con>.fo{flex:none}
+.con>.fill{flex:1 1 0;min-height:0;overflow:hidden;border-top:.35mm solid var(--k);padding-top:2mm;font-weight:700;font-size:9pt}.fill i{display:block;height:8.5mm;border-bottom:.2mm solid var(--l)}

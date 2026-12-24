@@ -4,3 +4,9 @@ book/jgb/sample*
 book/jgb/cover.html
 book/jgb/cover.pdf
 book/jgb/cover-*.png
+book/jgb/q.txt
+book/jgb/a[0-9].txt
+book/jgb/data.py
+book/jgb/concept.py
+book/jgb/book.html
+book/jgb/book.pdf
