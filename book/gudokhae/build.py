@@ -69,7 +69,7 @@ table{{border-collapse:collapse;width:100%}}'''
 def html(P,pos,an):
     for w in (400,500,700,900): pass
     ff=''.join(f"@font-face{{font-family:S;font-weight:{w};src:url('../../promo/assets/fonts/NotoSansKR-{w}.ttf')}}" for w in (400,500,700,900))+''.join(f"@font-face{{font-family:M;font-weight:{w};src:url('../../promo/assets/fonts/NotoSerifKR-{w}.ttf')}}" for w in (500,700,900))
-    logo="<img src='../../promo/assets/leejae-logo-bubble-white.png' class=a style='{}'>";art="<img src='rope-print.jpg' class=a style='width:420mm;height:297mm;top:0;left:{}mm'>"
+    logo="<img src='../../promo/assets/leejae-logo-bubble-black.png' class=a style='{}'>";art="<img src='rope-print.jpg' class=a style='width:420mm;height:297mm;top:0;left:{}mm'>"
     G={}
     G['cover']=f"""<div class=p style='padding:0;color:#fff'>{art.format(-210)}
 <div class='a' style='left:19mm;top:21mm;font:500 12.5pt/1 M;letter-spacing:.02em'>수능 영어 독해 유형 일곱 가지</div>
