@@ -2,9 +2,9 @@
 # 원고는 week02/src.txt. 쓰는 법은 README.txt
 import re, sys, pathlib
 HERE = pathlib.Path(__file__).parent; A = "../../../promo/assets"
-def load(week):
+def load(week, name="src.txt"):
     U, W, u, t, it, p = [], {}, None, None, None, None
-    for ln in (HERE / week / "src.txt").read_text(encoding="utf-8").splitlines():
+    for ln in (HERE / week / name).read_text(encoding="utf-8").splitlines():
         if not ln.strip(): continue
         c, r = ln[0], ln[1:].strip()
         if c == "@":
