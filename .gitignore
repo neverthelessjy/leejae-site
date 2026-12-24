@@ -15,3 +15,5 @@ book/gudokhae/*.jpg
 book/gudokhae/*.png
 book/gudokhae/pages.*
 book/gudokhae/__pycache__/
+book/gudokhae2/week*/
+book/gudokhae2/__pycache__/
