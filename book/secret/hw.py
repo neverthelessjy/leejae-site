@@ -52,11 +52,11 @@ def verify(U):
                 w = f'DAY{d} {t["kind"]} {i}'; assert x.get("a"), w; y = t["type"]
                 if y == "pick": assert x["a"] in [z.strip() for z in re.search(r"\[(.+?)\]", x["s"])[1].split("/")], w
                 if y in ("ox", "fo", "para"):
-                    for b in re.findall(r"([\w’]+(?: [\w’]+)?) → ", x["a"]):
-                        assert (f"__{b}__" if y != "fo" else f" {b} ") in x["s"], (w, b)
+                    for b in [z.strip() for z in re.findall(r"([^✕◯ⓐ-ⓔ;→]+?) → ", x["a"])]:
+                        assert (f"__{b}__" if y != "fo" else f" {b} ") in f' {re.sub("[.,?]", " ", x["s"])} ', (w, b)
                     if y != "para": assert ("→" in x["a"]) != ("✕" not in x["a"] and "→" not in x["a"]), w
                 if y == "wr":
-                    a, b = W(x["a"]), W(x["w"]); print(" ", w, "추가", *(a - b).elements(), "| 안 씀", *(b - a).elements())
+                    a, b = W(x["a"]), W(x.get("w", "")); print(" ", w, "추가", *(a - b).elements(), "| 안 씀", *(b - a).elements())
 def main(week):
     W, U = load(week, "hw.txt"); verify(U)
     head = lambda d, u, a: f'<div class="head"><span class="unit">DAY</span><span class="n">{d:02d}</span><h1>{u["title"]}</h1><div class="badge"><b>{a}</b><span>{u["topic"]}</span></div></div>'
