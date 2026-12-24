@@ -44,15 +44,18 @@ def tx(s):
     s = re.sub(r"(?<!_)___(?!_)", '<span class="fill"></span>', s)
     s = re.sub(r"__(.+?)__", r"<u>\1</u>", s); s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
     return re.sub(r"\{(\d+)\}", r'<span class="bl">\1</span>', s)
+def wd(w):  # 어구 한 덩어리는 줄 중간에서 끊지 않는다
+    return " ".join(f'<span class="c">{x}</span>' for x in re.sub(r" / (?![^\[]*\])", " /\n", tx(w)).split("\n"))
 KO = lambda s: bool(re.search("[가-힣]", s))
 gl = lambda g: f'<div class="g1"><span class="gl">* {g}</span></div>' if g else ""
+nb = lambda s: s.replace(" → ", "\u00a0→\u00a0").replace('</span> ', '</span>\u00a0').replace("✕ ", "✕\u00a0").replace("ⓐ ", "ⓐ\u00a0").replace("ⓑ ", "ⓑ\u00a0").replace(" / ", "\u00a0/ ")  # 정답의 화살표·번호 앞뒤에서 줄이 안 바뀌게
 def rows(f):
     return "".join('<div class="wr en">' + "".join("<i></i>" if x == "___" else f"<span>{x.strip()}</span>" if x.strip() else "" for x in re.split(r"(___)", r)) + "</div>" for r in f.split("|"))
 def content(i, it):
     meta = (f'<span class="src">{it["src"]}</span>' if it["src"] else "") + ('<span class="hard">고난도</span>' if it["hard"] else "")
     q = tx(it["s"]); k = it["s"].count("__") // 2; ab = iter("ⓐⓑⓒ")
     if k > 1 and it.get("ox"): q = re.sub("<u>", lambda m: f'<span class="ab">{next(ab)}</span><u>', q)
-    return f'<div class="{"ko" if KO(it["s"]) else "q en"}">{q}{meta}</div>' + (f'<div class="wd en">{tx(it["w"])}</div>' if it.get("w") else "") + (rows("→ " + it["f"]) if it.get("f") else "") + gl(it["gl"])
+    return f'<div class="{"ko" if KO(it["s"]) else "q en"}">{q}{meta}</div>' + (f'<div class="wd en">{wd(it["w"])}</div>' if it.get("w") else "") + (rows("→ " + it["f"]) if it.get("f") else "") + gl(it["gl"])
 def main(week):
     W, U = load(week)
     wm = f'<img class="wm" src="{A}/leejae-logo-bubble-black.png">'
@@ -105,7 +108,7 @@ def main(week):
                 a = it["a"]; en = not KO(a) and t["type"] == "wr"
                 L += f'<div>{f"""<div class="ah" data-t="{n}">Test {n} {t["kind"]}</div>""" if i == 1 else ""}<div class="a"><span class="num">{i}</span><div><span class="{"en" if en else ""}"{"" if en else " style=font-weight:700"}>{a}</span><br>{it.get("why", "")}{f"<p>{it["tr"]}</p>" if it.get("tr") else ""}</div></div></div>'
         L += '<div><p style="font-size:7.5pt;color:#66615b">문항 출처: RANK 77 고등 영어 서술형(쎄듀)</p></div>'
-        T += page(head(u, "정답", "해설") + f'<div class="two"><div></div><div></div></div><div class="pool">{L}</div>', "answers", f'data-u="{u["no"]}"')
+        T += page(head(u, "정답", "해설") + f'<div class="two"><div></div><div></div></div><div class="pool">{nb(L)}</div>', "answers", f'data-u="{u["no"]}"')
     logo = f'<img src="{A}/leejae-logo-bubble-black.png" style="width:25mm;display:block">'
     cover = f'''<section class="pg cv"><div class="up"><div class="top"><span>GRAMMAR &amp; WRITING</span><span class="jua wk">{W["n"]}주차</span></div>
 <div class="jua t1"><i>S</i>ecret</div><div class="jua t2">문법과 서술형</div><div class="ex en">{ex(W["cover"])}</div></div><div class="band jua">틀린 곳을 찾고, 바르게 쓴다.</div>

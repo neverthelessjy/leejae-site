@@ -182,6 +182,10 @@ table.r{border-collapse:collapse;margin-top:2.5mm;font-size:9.4pt;width:128mm}
 .cv .ex .v{background:#fff;border-color:#fff}
 .cv .ex .s1::after,.cv .ex .v::after{color:#fff}
 .cv .band{background:var(--acc);color:#fff;font-size:19pt;line-height:1;padding:5.2mm 20mm 4.8mm}
+.wd .c{white-space:nowrap}
+.wr span:only-child{line-height:1.4;text-wrap:pretty}
+.warm h2 small{text-wrap:pretty}
+.q,.ko,.wd,.a div,.a p,.a .en,.warm .i,.ask,.pt p,.lead{text-wrap:pretty}
 """.replace("url(A", f"url({A}")
 wm = f'<img class="wm" src="{A}/leejae-logo-bubble-black.png">'
 def tx(s):
@@ -190,6 +194,8 @@ def tx(s):
     L = {"s1": "S", "v": "V"}
     s = re.sub(r"<(s1|m|va|v)(?::([^>]*))?>(.*?)</\1>", lambda m: f'<span class="{"v a" if m[1] == "va" else m[1]}" data-l="{m[2] or L.get(m[1], "")}">{m[3]}</span>', s)
     return re.sub(r"\{(\d+)\}", r'<span class="bl">\1</span>', s)
+def wd(w):  # 어구 한 덩어리는 줄 중간에서 끊지 않는다
+    return " ".join(f'<span class="c">{x}</span>' for x in re.sub(r" / (?![^\[]*\])", " /\n", tx(w)).split("\n"))
 pn = 1  # 표지가 1쪽. 개념(왼쪽)과 필기(오른쪽)가 마주 보게 된다
 def page(body, cls=""):
     global pn; pn += 1
@@ -231,7 +237,7 @@ def test2(u):
     b = head(u, "조건 영작", TOPIC) + f'<div class="th"><span class="big">Test 2</span><p class="ask">{u["t2_ask"]}<br><span class="cond">조건: {u["t2_cond"]}</span></p></div><div class="items t2">'
     for i, (k, w, f, src, g, h, *_ ) in enumerate(u["t2"], 1):
         rows = "".join('<div class="wr en">' + ("" if j else "→ ") + "".join("<i></i>" if x == "___" else f"<span>{x.strip()}</span>" if x.strip() else "" for x in re.split(r"(___)", r)) + "</div>" for j, r in enumerate(f.split("|")))
-        b += f'<div class="it{" hot" if h else ""}"><span class="tag">{i}</span><div><div class="ko">{k}{meta(src,h)}</div><div class="wd en">{tx(w)}</div>{rows}{"<div style=text-align:right;margin-top:1mm>"+gl(g)+"</div>" if g else ""}</div></div>'
+        b += f'<div class="it{" hot" if h else ""}"><span class="tag">{i}</span><div><div class="ko">{k}{meta(src,h)}</div><div class="wd en">{wd(w)}</div>{rows}{"<div style=text-align:right;margin-top:1mm>"+gl(g)+"</div>" if g else ""}</div></div>'
     return page(b + "</div>")
 def answers(u):
     b = head(u, "정답", "해설") + '<div class="cols"><div class="ah">개념</div>'
@@ -239,6 +245,7 @@ def answers(u):
     for i, t in enumerate(u["t1"], 1): b += f'<div class="a"><span class="num">{i}</span><div><b class="v">{t[4]}</b><br>{t[5]}<p>{t[6]}</p></div></div>'
     b += '<div class="ah" style="break-before:column">Test 2 조건 영작</div>'
     for i, t in enumerate(u["t2"], 1): b += f'<div class="a"><span class="num">{i}</span><div><span class="en">{t[6]}</span><br>{t[7]}</div></div>'
+    b = b.replace(" → ", "\u00a0→\u00a0").replace("</span> ", "</span>\u00a0").replace("✕ ", "✕\u00a0").replace("ⓐ ", "ⓐ\u00a0").replace("ⓑ ", "ⓑ\u00a0").replace(" / ", "\u00a0/ ")
     return page(b + '<p style="font-size:7.5pt;color:#66615b;margin-top:4mm">문항 출처: RANK 77 고등 영어 서술형(쎄듀)</p></div>')
 cover = f'''<section class="pg cv"><div class="up"><div class="top"><span>GRAMMAR &amp; WRITING</span><span class="jua wk">{WEEK}주차</span></div>
 <div class="jua t1"><i>S</i>ecret</div><div class="jua t2">문법과 서술형</div><div class="ex en">{tx(COVER_EX)}</div></div><div class="band jua">틀린 곳을 찾고, 바르게 쓴다.</div>
