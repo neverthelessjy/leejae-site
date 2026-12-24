@@ -10,3 +10,8 @@ book/jgb/data.py
 book/jgb/concept.py
 book/jgb/book.html
 book/jgb/book.pdf
+book/gudokhae/*.pdf
+book/gudokhae/*.jpg
+book/gudokhae/*.png
+book/gudokhae/pages.*
+book/gudokhae/__pycache__/
