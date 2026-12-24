@@ -4,7 +4,7 @@ import sys,os,glob,json
 import numpy as np
 import pymupdf as fz
 H=os.path.dirname(os.path.abspath(__file__));SRC=os.path.expanduser('~')+'/내 드라이브(neverthelessjy@gmail.com)/16.교재작업/구독해'
-FONT=os.path.join(H,'../../promo/assets/fonts');NAVY='#23398f';ROPE='#e2602f'
+FONT=os.path.join(H,'../../promo/assets/fonts');NAVY='#23398f';ROPE='#e2602f';T=('#ff8248','#ffffff','#ffd45e')   # T: 표지 제목 구·독·해 색
 nv=tuple(int(NAVY[i:i+2],16)/255 for i in (1,3,5));gr=(.45,.47,.52)
 # 이름, 부제, 단서 카드 2개, 가이드 쪽, 문항 쪽, 해설 쪽(원본 쪽 번호), 정답
 C=[('대의파악','주제 · 요지 · 제목',[('구도파악','글 전체가 어떤 틀로 짜여 있는지 먼저 본다.'),('첫 문장','첫 문장에서 글의 화제와 방향을 잡는다.')],'수능 대표 지문 구조 7',(3,9),(10,13),(14,16),'②②①②'),
@@ -73,16 +73,17 @@ def html(P,pos,an):
     G={}
     G['cover']=f"""<div class=p style='padding:0;color:#fff'>{art.format(-210)}
 <div class='a' style='left:19mm;top:21mm;font:500 12.5pt/1 M;letter-spacing:.02em'>수능 영어 독해 유형 일곱 가지</div>
-<div class='a m' style='left:14.5mm;top:28.5mm;font-size:153pt;line-height:1.06;letter-spacing:.03em;white-space:nowrap'>구독해</div>
+<div class='a m' style='left:14.5mm;top:27mm;font-size:143pt;line-height:1.06;letter-spacing:.005em;white-space:nowrap'><span style='color:{T[0]}'>구</span><span style='font-size:.68em'>.</span><span style='color:{T[1]}'>독</span><span style='font-size:.68em'>.</span><span style='color:{T[2]}'>해</span></div>
+<div class='a' style='left:19mm;top:87.5mm;font:700 18pt/1.2 M;letter-spacing:.01em'><span style='color:{T[0]}'>구문</span>과 <span style='color:{T[1]}'>독해</span>의 <span style='color:{T[2]}'>해법</span></div>
 <div class='a' style='right:19mm;top:21mm;font:700 12.5pt/1 M;'>통합본</div>
 <div class='a' style='left:19mm;bottom:19mm;font:700 17pt/1.5 M'>구문이 보이면<br>독해가 풀린다</div>{logo.format('right:18mm;bottom:15mm;width:21mm')}</div>"""
     G['back']=f"""<div class=p style='padding:0;color:#fff'>{art.format(0)}
 <div class='a' style='left:22mm;top:40mm;font:900 27pt/1.5 M;letter-spacing:-.02em'>엉킨 문장도<br>끝을 찾으면<br>한 줄로 풀린다.</div>
 <div class='a' style='left:22mm;top:104mm;font:500 11pt/2.05 M;color:#d5dcf6'>{'<br>'.join(f"<span style='display:inline-block;width:8mm'>{i+1}</span>{c[0]}" for i,c in enumerate(C))}</div>
-<div class='a m' style='left:22mm;bottom:19mm;font-size:15pt'>구독해 통합본</div>{logo.format('right:20mm;bottom:15mm;width:17mm')}</div>"""
+<div class='a m' style='left:22mm;bottom:19mm;font-size:15pt'>구.독.해 통합본</div>{logo.format('right:20mm;bottom:15mm;width:17mm')}</div>"""
     st=[('구','구문','문장의 뼈대를 찾고, 끊어 읽는 기준을 세웁니다.','지문을 읽으며 주어와 동사에 표시하고, 긴 문장은 의미 단위로 끊습니다.'),('독','독해','문장 단위의 이해를 글 전체의 흐름으로 넓힙니다.','한 문장씩 읽은 뜻을 이어 글이 무엇을 말하는지 한 줄로 적습니다.'),('해','해법','유형별 풀이 전략으로 실전 문제에 적용합니다.','장마다 먼저 배운 두 가지 단서로 답의 근거를 지문에서 찾습니다.')]
     use=[('유형 가이드','유형이 묻는 것과 푸는 순서를 예시 지문으로 익힙니다.'),('실전 문항','한 쪽에 한 문항입니다. 근거 문장에 밑줄을 긋고 MEMO에 이유를 적습니다.'),('Words &amp; Expressions','문항을 푼 뒤에 봅니다. 몰랐던 단어만 표시해 둡니다.'),('정답과 해설','책 뒤에 있습니다. 오른쪽 칸에 놓친 단서를 적습니다.')]
-    G['how']="<div class=p><h2>이 책을 쓰는 법</h2><p class=lead>매주 한 유형씩 공부한 구독해 일곱 주 분량을 한 권으로 묶었습니다.</p>"+"<div style='margin-top:11mm'>"+''.join(f"<div style='display:flex;gap:9mm;padding:6.5mm 0;border-top:.3mm solid #c9cfdf'><div class='m n' style='font-size:44pt;line-height:1;width:18mm'>{a}</div><div><div style='font:700 14pt/1.4 S'>{b}</div><div style='font-size:11pt;line-height:1.7;margin-top:1mm'>{x}</div><div style='font-size:10pt;line-height:1.7;color:#5b6172'>{y}</div></div></div>" for a,b,x,y in st)+"</div><h2 style='font-size:16pt;margin:10mm 0 4mm'>한 장을 공부하는 순서</h2><table>"+''.join(f"<tr style='border-top:.25mm solid #dde1ec'><td style='width:48mm;padding:3.4mm 0;font:700 10.5pt/1.5 S' class=n>{a}</td><td style='font-size:10.5pt;line-height:1.6'>{b}</td></tr>" for a,b in use)+"</table></div>"
+    G['how']="<div class=p><h2>이 책을 쓰는 법</h2><p class=lead>매주 한 유형씩 공부한 구.독.해 일곱 주 분량을 한 권으로 묶었습니다.</p>"+"<div style='margin-top:11mm'>"+''.join(f"<div style='display:flex;gap:9mm;padding:6.5mm 0;border-top:.3mm solid #c9cfdf'><div class='m n' style='font-size:44pt;line-height:1;width:18mm'>{a}</div><div><div style='font:700 14pt/1.4 S'>{b}</div><div style='font-size:11pt;line-height:1.7;margin-top:1mm'>{x}</div><div style='font-size:10pt;line-height:1.7;color:#5b6172'>{y}</div></div></div>" for a,b,x,y in st)+"</div><h2 style='font-size:16pt;margin:10mm 0 4mm'>한 장을 공부하는 순서</h2><table>"+''.join(f"<tr style='border-top:.25mm solid #dde1ec'><td style='width:48mm;padding:3.4mm 0;font:700 10.5pt/1.5 S' class=n>{a}</td><td style='font-size:10.5pt;line-height:1.6'>{b}</td></tr>" for a,b in use)+"</table></div>"
     G['toc']="<div class=p><h2>차례</h2><table style='margin-top:9mm'><tr style='font-size:8.5pt;color:#6b7183;text-align:right'><td colspan=2></td><td style='width:16mm'>가이드</td><td style='width:16mm'>문항</td><td style='width:16mm'>해설</td></tr>"+''.join(f"<tr style='border-top:.3mm solid #c9cfdf'><td class='m r' style='width:14mm;font-size:23pt;padding:5.2mm 0;vertical-align:top;line-height:1'>{i+1}</td><td style='padding:4.6mm 0'><div style='font:900 15pt/1.35 M'>{c[0]}</div><div style='font-size:9.5pt;line-height:1.6;color:#5b6172'>{c[3]} · 실전 {len(c[7])}문항</div></td>"+''.join(f"<td style='text-align:right;font:700 12pt/1 M;vertical-align:top;padding-top:6.6mm'>{pos[i][k]}</td>" for k in (1,2,3))+"</tr>" for i,c in enumerate(C))+f"<tr style='border-top:.3mm solid #c9cfdf'><td></td><td colspan=3 style='padding:5mm 0;font:900 13pt/1.4 M'>풀이 기록표 <span style='font:400 9.5pt S;color:#5b6172'>&nbsp;43문항을 두 번 푸는 표</span></td><td style='text-align:right;font:700 12pt/1 M'>{[k for k,x in enumerate(P,1) if x[1]=='log'][0]}</td></tr><tr style='border-top:.3mm solid #c9cfdf;border-bottom:.3mm solid #c9cfdf'><td></td><td colspan=3 style='padding:5mm 0;font:900 13pt/1.4 M'>정답과 해설</td><td style='text-align:right;font:700 12pt/1 M'>{an}</td></tr></table></div>"
     G['clue']="<div class=p><h2>유형별 첫 단서</h2><p class=lead>문제를 펴면 무엇부터 볼지 정해 두고 읽습니다. 시험 전에 이 쪽만 다시 봐도 좋습니다.</p><table style='margin-top:8mm'>"+''.join(f"<tr style='border-top:.3mm solid #c9cfdf;vertical-align:top'><td style='width:40mm;padding:4mm 0;font:900 12.5pt/1.5 M'>{i+1}&nbsp; {c[0]}</td>"+''.join(f"<td style='padding:4.2mm 0 4.2mm 5mm;width:68mm'><div class=n style='font:700 10.5pt/1.5 S'>{a}</div><div style='font-size:9.3pt;line-height:1.6;color:#3d4354'>{b}</div></td>" for a,b in c[2])+"</tr>" for i,c in enumerate(C))+"</table></div>"
     strip="<img src='rope-{}.jpg' class=a style='left:0;width:210mm;height:74mm;{}'>"
@@ -130,7 +131,7 @@ def book(docs,P,pos,an):
             y0=TOP+52 if no==pos[ci][3] else TOP;txt(p,478,y0+8,'놓친 단서','b',7.5,nv)
             yy=y0+30
             while yy<BOT: p.draw_line((478,yy),(547,yy),color=(.84,.86,.91),width=.5);yy+=24
-        odd=no%2==1;t='구독해 통합본' if ci is None else f'{ci+1}장  {C[ci][0]}'+('  정답과 해설' if x[0]=='ans' else '')
+        odd=no%2==1;t='구.독.해 통합본' if ci is None else f'{ci+1}장  {C[ci][0]}'+('  정답과 해설' if x[0]=='ans' else '')
         txt(p,547 if odd else 48,812,str(no),'m',10.5,nv,'r' if odd else 'l');txt(p,547-24 if odd else 48+24,811.5,t,'s',7.5,gr,'r' if odd else 'l')
         if ci is not None:   # 책을 옆에서 봐도 장을 찾는 색 표시
             y=96+ci*62;p.draw_rect(fz.Rect(W-15 if odd else 0,y,W if odd else 15,y+46),color=None,fill=nv);txt(p,W-7.5 if odd else 7.5,y+27,str(ci+1),'m',10,(1,1,1),'c')
@@ -141,7 +142,7 @@ def book(docs,P,pos,an):
         if x[1]=='toc':
             for w in B[no-1].get_text('words'):
                 if w[4].isdigit() and int(w[4])>4 and w[0]>400: B[no-1].insert_link({'kind':fz.LINK_GOTO,'from':fz.Rect(w[:4])+(-6,-6,6,6),'page':int(w[4])-1})
-    B.set_metadata({'title':'구독해 통합본','author':'이재, 영어'});B.subset_fonts();B.save(H+'/book.pdf',garbage=4,deflate=True)
+    B.set_metadata({'title':'구.독.해 통합본','author':'이재, 영어'});B.subset_fonts();B.save(H+'/book.pdf',garbage=4,deflate=True)
     # 펼침 표지(뒤표지+앞표지, A3 가로)
     S=fz.open();p=S.new_page(width=W*2,height=HT);p.show_pdf_page(fz.Rect(0,0,W,HT),gen,keys.index('back'));p.show_pdf_page(fz.Rect(W,0,W*2,HT),gen,0);S.save(H+'/cover-spread.pdf',garbage=4,deflate=True)
 if __name__=='__main__':
