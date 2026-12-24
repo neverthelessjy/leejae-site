@@ -4,7 +4,7 @@ import sys,os,glob,json
 import numpy as np
 import pymupdf as fz
 H=os.path.dirname(os.path.abspath(__file__));SRC=os.path.expanduser('~')+'/내 드라이브(neverthelessjy@gmail.com)/16.교재작업/구독해'
-FONT=os.path.join(H,'../../promo/assets/fonts');NAVY='#23398f';ROPE='#e2602f';T=('#ff8248','#ffffff','#ffd45e')   # T: 표지 제목 구·독·해 색
+FONT=os.path.join(H,'../../promo/assets/fonts');NAVY='#23398f';ROPE='#e2602f';T=('#ff4a3d','#ffd22e','#35d07f')   # T: 표지 제목 구·독·해 색
 nv=tuple(int(NAVY[i:i+2],16)/255 for i in (1,3,5));gr=(.45,.47,.52)
 # 이름, 부제, 단서 카드 2개, 가이드 쪽, 문항 쪽, 해설 쪽(원본 쪽 번호), 정답
 C=[('대의파악','주제 · 요지 · 제목',[('구도파악','글 전체가 어떤 틀로 짜여 있는지 먼저 본다.'),('첫 문장','첫 문장에서 글의 화제와 방향을 잡는다.')],'수능 대표 지문 구조 7',(3,9),(10,13),(14,16),'②②①②'),
