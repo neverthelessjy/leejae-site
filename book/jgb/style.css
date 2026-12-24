@@ -1,0 +1,135 @@
+/* 정공법 통합본: 노랑 #ffd43b + 검정. 노랑은 '공식'과 형광펜에만 쓴다. */
+@page{size:210mm 297mm;margin:0}
+@font-face{font-family:NK;src:url('../../promo/assets/fonts/NotoSansKR-400.ttf');font-weight:400}
+@font-face{font-family:NK;src:url('../../promo/assets/fonts/NotoSansKR-500.ttf');font-weight:500}
+@font-face{font-family:NK;src:url('../../promo/assets/fonts/NotoSansKR-700.ttf');font-weight:700}
+@font-face{font-family:NK;src:url('../../promo/assets/fonts/NotoSansKR-900.ttf');font-weight:900}
+:root{--k:#141414;--y:#ffd43b;--y2:#fff4c2;--g:#666;--l:#cfcfcf;--en:Cambria,'Times New Roman',NK,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:400 9.2pt/1.6 NK,sans-serif;color:var(--k);word-break:keep-all;overflow-wrap:break-word}
+b{font-weight:700}
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;break-after:page;background:#fff}
+.pg:last-child{break-after:auto}
+.en{font-family:var(--en)}
+
+/* 표지 */
+.cv{background:var(--y)}
+.cv .top{position:absolute;left:18mm;right:18mm;top:17mm;display:flex;justify-content:space-between;align-items:flex-start}
+.cv .top img{height:21mm}
+.cv .top p{font-weight:700;font-size:12pt;line-height:1.45}
+.cv .w{position:absolute;left:50mm;font-weight:900;font-size:176pt;line-height:62mm;height:62mm;letter-spacing:-.03em;white-space:nowrap}
+.cv .w s{position:absolute;text-decoration:none;font-weight:700;font-size:27pt;line-height:1;letter-spacing:0;bottom:10mm}
+.cv .w .r{left:63mm}.cv .w .l{right:calc(100% - 3mm)}
+.cv .bar{position:absolute;left:0;right:0;bottom:0;height:52mm;background:var(--k);color:#fff;padding:0 18mm;display:flex;justify-content:space-between;align-items:center}
+.eq{display:flex;align-items:center;gap:3.2mm;font-weight:900;white-space:nowrap}
+.eq i{font-style:normal;border-radius:1.2mm;padding:.2em .5em}
+.cv .bar .eq{font-size:19pt}.cv .bar .eq i{background:#fff;color:var(--k)}.cv .bar .eq i.o{background:var(--y)}
+.cv .bar p{font-weight:500;font-size:10pt;text-align:right;line-height:1.7}
+
+/* 표지 B */
+.cb{background:var(--k);color:#fff}
+.cb .f{position:absolute;left:18mm;top:50mm;font-weight:900;line-height:1.16;font-size:92pt;letter-spacing:-.04em}
+.cb .f em{font-style:normal;color:var(--y)}
+.cb .t{position:absolute;left:0;right:0;bottom:0;height:88mm;background:var(--y);color:var(--k);padding:0 18mm;display:flex;align-items:center;justify-content:space-between}
+.cb h1{font-size:80pt;font-weight:900;line-height:1;letter-spacing:-.04em}
+.cb .t p{font-size:12pt;font-weight:700;margin-top:4mm}
+.cb .t img{height:25mm}
+.cb .hd{position:absolute;left:18mm;right:18mm;top:18mm;font-weight:500;font-size:11pt;display:flex;justify-content:space-between}
+
+/* 안쪽 공통 */
+.in{padding:27mm 17mm 20mm}
+.rh{position:absolute;left:17mm;right:17mm;top:12mm;display:flex;align-items:center;gap:3mm;font-size:8.5pt;font-weight:500;padding-bottom:2.2mm;border-bottom:.35mm solid var(--k)}
+.rh b{background:var(--k);color:var(--y);padding:0 2.2mm;border-radius:.8mm;font-weight:900}
+.rh span{margin-left:auto;color:var(--g)}
+.fo{position:absolute;bottom:10mm;left:17mm;right:17mm;display:flex;font-size:8pt;color:var(--g);justify-content:space-between}
+.fo b{color:var(--k);font-size:10pt;font-weight:900}
+.odd .fo{flex-direction:row-reverse}
+h2{font-size:19pt;font-weight:900;line-height:1.25;letter-spacing:-.02em}
+h3{font-size:11.5pt;font-weight:900;margin-bottom:1.6mm}
+mark{background:none;color:inherit;font-weight:700;text-decoration:underline var(--y) .45em;text-underline-offset:-.22em;text-decoration-skip-ink:none}
+
+/* 차례 */
+.toc h2{font-size:34pt;margin-bottom:9mm}
+.toc .r{display:grid;grid-template-columns:19mm 1fr auto;align-items:center;border-top:.3mm solid var(--k);height:27mm}
+.toc .r:last-of-type{border-bottom:.3mm solid var(--k)}
+.toc .n{font-weight:900;font-size:32pt;line-height:1}
+.toc .r h3{font-size:14pt;margin:0 0 1.2mm;line-height:1.3}
+.toc .r .eq{font-size:9pt;gap:1.6mm}.eq i{background:var(--y)}
+.toc .c{font-size:9pt;color:var(--g);text-align:right}.toc .c b{color:var(--k);font-size:13pt;font-weight:900}
+
+/* 장 표지 */
+.op .a{position:absolute;inset:0 0 auto 0;height:150mm;background:var(--y);padding:0 17mm}
+.op .num{position:absolute;right:12mm;top:4mm;font-weight:900;font-size:330pt;line-height:140mm;letter-spacing:-.05em}
+.op .a h1{position:absolute;left:17mm;bottom:15mm;font-weight:900;font-size:42pt;line-height:1.18;letter-spacing:-.03em}
+.op .quo{position:absolute;left:17mm;top:17mm;width:78mm;font:italic 400 11pt/1.55 var(--en)}
+.op .quo small{display:block;font:500 8.5pt NK;margin-top:2mm}
+.op .b{position:absolute;left:17mm;right:17mm;top:163mm}
+.op .lab{font-weight:700;font-size:10pt;margin-bottom:4mm}
+.op .b .eq{font-size:25pt;margin-bottom:6mm}
+.op .b p{font-size:11pt;line-height:1.75;max-width:150mm}
+.op .leg{margin-top:11mm;border-top:.35mm solid var(--k);padding-top:5mm}
+.op .leg div{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;font-size:9pt}
+.op .leg div p{font-size:9pt;line-height:1.5}
+
+/* 문장 표시: 주어 밑줄, 정동사 검은 상자, 준동사 점선 상자, 접속사 노랑, 전치사+명사 괄호 */
+.d{font:400 11pt/2.1 var(--en)}
+.d u{text-decoration:none;border-bottom:.5mm solid var(--k)}
+.d v{background:var(--k);color:#fff;padding:.3mm 1.3mm;border-radius:.7mm}
+.d j{border:.35mm dashed var(--k);padding:.1mm 1mm;border-radius:.7mm}
+.d c{background:var(--y);padding:.3mm 1.3mm;border-radius:.7mm}
+.d m{color:#777}
+.d o{color:#777;border:.25mm solid #999;border-radius:3mm;padding:0 1.4mm}
+
+/* 개념 1 */
+.rules{display:flex;flex-direction:column;height:229mm;margin-top:4mm}
+.rule{flex:1 1 auto;display:grid;grid-template-columns:9mm 80mm 1fr;border-top:.25mm solid var(--l);padding:3mm 0 2.4mm}
+.rule:first-child{border-top:.35mm solid var(--k)}
+.rule>i{font-style:normal;font-weight:900;font-size:15pt;line-height:1.1}
+.rule p{font-size:9.4pt;line-height:1.65;color:#333}
+.rule h3{font-size:11pt;font-weight:700;line-height:1.5;margin-bottom:.8mm}
+.rule .x{padding-left:5mm}
+.rule .x small{display:block;font-size:8.4pt;color:var(--g);line-height:1.45;margin-top:.4mm}
+
+/* 개념 2(목록이 많은 쪽) */
+.sec{margin-bottom:5.5mm}
+.sec>h2{font-size:15pt;margin-bottom:2.5mm}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm}
+.li{font-size:9pt;line-height:1.65}
+.li p{padding-left:3.4mm;text-indent:-3.4mm}
+.li p::before{content:"· ";font-weight:900;display:inline-block;width:3.4mm;text-indent:0}
+table{border-collapse:collapse;width:100%;font-size:8.9pt;line-height:1.45}
+td{border-top:.2mm solid var(--l);padding:1.25mm 0;vertical-align:middle}
+tr:first-child td{border-top:.35mm solid var(--k)}tr:last-child td{border-bottom:.35mm solid var(--k)}
+td.n{width:7mm;font-weight:900}
+.k{display:inline-block;background:var(--y);border-radius:.8mm;padding:0 1.5mm;font-weight:700}
+.box{border:.35mm solid var(--k);border-radius:1.2mm;padding:3mm 4mm;font-size:9pt}
+
+/* 문항 */
+.hd2{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:3mm}
+.hd2 .eq{font-size:9pt;gap:1.6mm}
+.qs{display:flex;flex-direction:column;height:231mm}
+.q{flex:1 1 auto;display:grid;grid-template-columns:12mm 1fr;border-top:.25mm solid var(--l);padding-top:2.8mm}
+.q:first-child{border-top:.35mm solid var(--k)}
+.q>b{font-weight:900;font-size:15pt;line-height:1.15}
+.q .s{font:400 11.6pt/1.72 var(--en)}
+.q .s b{font-weight:700;white-space:nowrap}.q .s b.wr{white-space:normal}
+.q .s u{text-underline-offset:.9mm;text-decoration-thickness:.25mm}
+.q .s i{font:500 9.5pt NK;font-style:normal}
+.q .body{display:flex;flex-direction:column}
+.ck{margin-top:auto;padding:1mm 0 2.6mm;display:flex;align-items:center;gap:1.6mm;font-size:8pt;color:var(--g)}
+.ck s{width:7mm;height:5.2mm;border:.25mm solid #999;border-radius:.7mm}
+.ck em{font-style:normal;margin-left:auto;font-weight:700;color:var(--k)}
+.ck em+s{width:52mm;border:0;border-bottom:.35mm solid var(--k);border-radius:0}
+
+/* 정답과 해설 */
+.key{display:grid;grid-template-columns:repeat(7,1fr);border:.35mm solid var(--k);border-radius:1.2mm;margin:2.5mm 0 4mm;overflow:hidden}
+.key p{font:700 8.6pt/1.35 var(--en);padding:1.3mm 1mm 1.5mm 2.2mm;border-left:.2mm solid var(--l)}
+.key p:nth-child(7n+1){border-left:0}.key p:nth-child(n+8){border-top:.2mm solid var(--l)}
+.key p b{font:900 7.5pt NK;display:block;color:var(--g)}
+.an{columns:2;column-gap:8mm;column-fill:balance;font-size:7.9pt;line-height:1.46}
+.an div{break-inside:avoid;padding:0 0 2.1mm}
+.an h4{font:900 10pt/1.4 NK;display:flex;gap:2mm;align-items:baseline}
+.an h4 span{font:700 9.8pt/1.4 var(--en);background:var(--y);padding:0 1.6mm;border-radius:.7mm}
+.an p{margin-top:.5mm}.an .t{color:#555}.note{position:absolute;left:17mm;right:17mm;bottom:20mm;border-top:.35mm solid var(--k);padding-top:2mm;font-weight:700;font-size:9pt}.note i{display:block;height:8.5mm;border-bottom:.2mm solid var(--l)}
+nb{white-space:nowrap}
