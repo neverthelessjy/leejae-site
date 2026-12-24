@@ -31,11 +31,11 @@ def nl(t,f,mm):   # 낱말 단위로 줄을 바꿨을 때의 줄 수
         if x and x+sp+l>W: n+=1;x=l
         else: x+=(sp if x else 0)+l
     return n
-f1,f2=CB(11.6),NK(400,7.9);f3=NK(700,7.9);f4=CB(9.8,'b.ttf');f5=CB(8.6,'b.ttf')
+f1,f2=CB(11.6),NK(500,8.6);f3=NK(700,8.6);f4=CB(9.8,'b.ttf');f5=CB(8.6,'b.ttf')
 def qtx(c,n):
     t=Q[c][n];m=re.search(r'\s(\*(?:coel|get).*)$',t);return (t[:m.start()],m[1]) if m else (t,'')
 def qh(c,n):
-    a,s=qtx(c,n);return 2.8+9.2+nl(re.sub(r'[{}]','',a),f1,163)*7.05+(4.3 if s else 0)
+    a,s=qtx(c,n);return 2.8+9.7+nl(re.sub(r'[{}]','',a),f1,163)*7.05+(4.3 if s else 0)
 def split(hs,cap):   # 가장 적은 쪽 수로, 가장 찬 쪽이 덜 차게 나눈다
     n=len(hs);ps=[0]
     for h in hs: ps.append(ps[-1]+h)
@@ -53,10 +53,10 @@ def pg(cls,body,head=None):
     h='' if head is None else '<div class="rh"><b>%s</b>%s<span>%s</span></div>'%head
     f='' if head is None else '<div class="fo"><b>%d</b><span>정공법 통합본</span></div>'%n
     out.append('<section class="pg %s %s">%s%s%s</section>'%(cls,'odd' if n%2 else '',h,body,f));return n
-FULL={(1,0),(7,1)}   # 필기 칸을 넣을 자리가 없는 개념 쪽
+FULL={(1,0)}   # 필기 칸을 넣을 자리가 없는 개념 쪽
 def wrong(): pg('in wn','<h2>오답 정리</h2><table class="tb"><tr><td style="width:22mm">문항 번호</td><td style="width:62mm">놓친 공식</td><td>다시 풀 때 볼 곳</td></tr>'+'<tr><td></td><td></td><td></td></tr>'*16+'</table>',('정리','다시 풀 문항','복습'))
 def ah(a):
-    r,x,t,v=a;return 4.94+(nl(r,f4,68)-1)*4.84+(nl(x,f2,83)+nl(t,f2,83)+(nl(v,f3,83) if v else 0))*4.07+.5*(3 if v else 2)+2.1
+    r,x,t,v=a;return 4.94+(nl(r,f4,68)-1)*4.84+(nl(x,f2,83)+nl(t,f2,83)+(nl(v,f3,83) if v else 0))*4.43+.5*(3 if v else 2)+2.1
 def ans(c):
     n=len(Q[c]);t=CH[c-1][0];p0=len(out)+1
     kh=sum(1.3+1.5+3.2+max(nl(A[c][k][0],f5,21) for k in range(r,min(r+7,n+1)))*4.1 for r in range(1,n+1,7))
@@ -87,9 +87,9 @@ def make(P):
         N[c]=pg('op',f'<div class="a"><div class="num">{c}</div><p class="quo"{"" if who else " style=\"font-family:NK;font-style:normal;font-weight:500;width:66mm\""}>{q}{"<small>"+who+"</small>" if who else ""}</p><h1>{T[c-1]}</h1></div><div class="b"><p class="lab">이 장의 공식</p>{eq(f)}<p>{TXT[c-1]}</p>{low}</div>')
         for j,x in enumerate(C[c]):
             x=re.sub(r'<div class="note">.*?</div>','',x,flags=re.S)
-            pg('in con',x+('' if (c,j) in FULL else '<div class="fill">필기'+'<i></i>'*22+'</div>'),(c,t,'개념'))
+            pg('in con'+(' tight' if (c,j)==(7,1) else ''),x+('' if (c,j) in FULL else '<div class="fill">필기'+'<i></i>'*22+'</div>'),(c,t,'개념'))
         n=len(Q[c])
-        for a,z in split([qh(c,i) for i in range(1,n+1)],228):
+        for a,z in split([qh(c,i) for i in range(1,n+1)],233.5):
             r=''
             for i in range(a,z+1):
                 s,m=qtx(c,i);r+=f'<div class="q"><b>{i}</b><div class="body"><div class="s">{qt(s)}{"<small>"+m+"</small>" if m else ""}</div><div class="ck">{CK[c-1]}<em>답</em><s></s></div></div></div>'
