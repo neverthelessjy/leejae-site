@@ -1,6 +1,7 @@
 Secret 문법과 서술형 원고(weekNN/src.txt) 쓰는 법. 1주차만 옛 방식(build.py + data.py + verify.py)이다.
 
 만들기: .\run.ps1 week02   → make.py(HTML) → render.ps1(PDF) → check.py(원본 대조·어구 검산·넘침). 제목 끝에 OK가 나와야 한다.
+출력용: python print.py week02 [week03 ...]   → 완성본 secret.html에 print.css를 덧씌운 print.pdf. "완성본과 일치"가 나와야 한다.
 
 @week 번호 | 주제          @cover 표지 예문
 @unit 제목 | 분류          @lead 한 줄 설명
