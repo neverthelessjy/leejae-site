@@ -18,3 +18,5 @@ Secret 문법과 서술형 원고(weekNN/src.txt) 쓰는 법. 1주차만 옛 방
 
 3일 과제: python hw.py week01   → weekNN/hw.txt를 읽어 hw.pdf와 hwkey.pdf를 만든다. 제목 끝에 OK가 나와야 한다. 원고 문법은 src.txt와 같고 @unit 하나가 하루다.
    @test 형식: bl 개념 빈칸, be 짧은 빈칸(2단), pick [ ] 고르기, ox / fo / wr, para 밑줄 ⓐ~ⓔ 글(정답 여러 개는 ;; 로 나눔)
+
+클리닉 30문항: python clinic.py week01   → weekNN/clinic.txt를 읽어 clinic.pdf와 clinickey.pdf를 만든다. 제목 끝에 OK가 나와야 한다. 원고 문법은 hw.txt와 같고 @unit은 하나만 두며, "@area 단원 | 문항 번호들"로 1~30번을 단원에 나눈다(빠지거나 겹치면 멈춘다). @test 형식 jd(O/X + 이유)도 쓴다.
