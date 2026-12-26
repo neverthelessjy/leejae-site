@@ -46,6 +46,9 @@ def main(week):
     raw = (HERE / week / "clinic.txt").read_text(encoding="utf-8"); area = re.findall(r"^@area (.+?) \| (.+)$", raw, re.M)
     tmp = HERE / week / "_clinic.txt"; tmp.write_text(re.sub(r"^@area .+\n", "", raw, flags=re.M), encoding="utf-8")
     W, U = load(week, tmp.name); tmp.unlink(); T = U[0]["tests"]; verify(U)
+    assert [len(t["items"]) for t in T] == [3, 5, 5, 5, 3, 2, 2, 4, 1], "유형별 문항 수가 다름"
+    for x in T[4]["items"]: assert "→" not in x["a"] or "__" + re.search("✕ (.+?) →", x["a"])[1] + "__" in x["s"], x["a"]
+    assert T[8]["items"][0]["s"].count("__") == 10 and T[8]["items"][0]["a"].count("→") == 2, "글 속에서 찾기 밑줄·정답 수"
     n = 0; L = K = ""; bl = 0
     for s, t in enumerate(T, 1):
         assert t["type"] in TYPES, t["type"]; y = t["type"]; K += f'<div class="ah">STEP {s} {t["kind"]}</div>'
