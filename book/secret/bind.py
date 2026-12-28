@@ -43,6 +43,7 @@ AO = pn; pn += 1
 for c in C:
     c["ap"] = pn; pn += len(c["ans"])
 LAST = pn if pn % 2 == 0 else pn + 1
+if ADV: LAST = pn - 1; assert LAST % 2 == 0  # 실력편은 표지 네 면을 쪽 번호에 넣지 않고 본문(속표지가 1쪽) 앞뒤에 붙인다
 print("정답", AO, "뒤표지", LAST)
 
 # 2) 주차별 내지
@@ -139,14 +140,23 @@ P.append(opener("", "", "정답과 해설", "".join(f'<div><i>{c["w"]}장</i><sp
 PAGES = f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>{NAME}</title><link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet"><style>{css}</style><body>{"".join(P)}</body></html>'
 with ThreadPoolExecutor(4) as ex: list(ex.map(lambda f: f(), [lambda c=c: week(c) for c in C] + [lambda: save(O / "pages.html", PAGES)]))
 
-if ADV:  # 표지: 앞면 왼쪽 "예비고1"만 "실력편"으로 바꾼다
-    for i in (0, 1):
-        v = hue(cov[i].get_svg_image(text_as_path=True)).replace("<svg ", '<svg style="position:absolute;left:0;top:0;width:210mm;height:297mm" ', 1)
-        if i == 0:
-            v, k = re.subn(r'<use data-text="[^"]*" xlink:href="[^"]*" transform="matrix\(15,0,0,-15,(?:54|68|82|96)[.\d]*,384.75\)"[^>]*/>', "", v); assert k == 4, k
-            v += '<div style="position:absolute;left:54pt;top:373.4pt;font:700 15pt/1 \'Nanum Myeongjo\';color:#e6ebe8">실력편</div>'
-        save(O / f"cov{i}.html", f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>표지</title><link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700&display=swap" rel="stylesheet"><style>{css}</style><body><section class="pg" style="padding:0">{v}</section></body></html>')
-    a_, b_ = [fitz.open(O / f"cov{i}.pdf") for i in (0, 1)]; assert len(a_) == len(b_) == 1; a_.insert_pdf(b_); cov = a_
+if ADV:  # 표지 네 면(앞, 앞 뒷면, 뒤 안쪽, 뒤)과 속표지. 앞면은 왼쪽 "예비고1"만 "실력편"으로 바꾼다
+    import cover as K
+    fit = lambda v: hue(v).replace("<svg ", '<svg style="position:absolute;left:0;top:0;width:210mm;height:297mm" ', 1)
+    ed = lambda c: f'<div style="position:absolute;left:54pt;top:373.4pt;font:700 15pt/1 \'Nanum Myeongjo\';color:{c}">실력편</div>'
+    f_, b_ = [fit(cov[i].get_svg_image(text_as_path=True)) for i in (0, 1)]
+    f_, k = re.subn(r'<use data-text="[^"]*" xlink:href="[^"]*" transform="matrix\(15,0,0,-15,(?:54|68|82|96)[.\d]*,384.75\)"[^>]*/>', "", f_); assert k == 4, k
+    e_ = f_.index("</defs>") + 7  # 속표지: 앞표지의 글자만 남색으로 흰 종이에 옮긴다
+    t_ = f_[:e_] + "".join(re.findall(r'<use data-text="[^>]*/>', f_[e_:])).replace("#e6ebe8", "#1f3f66") + "</svg>"
+    S = dict(front=f_ + ed("#e6ebe8"), inside=K.inside(C), about=K.about(), back=b_ + K.LABEL, title='<div style="position:absolute;left:50.4mm;top:0;height:297mm;border-left:.3mm solid #1f3f66"></div>' + t_ + ed("#1f3f66") + f'<img src="{A}/leejae-logo-bubble-black.png" style="position:absolute;right:19mm;bottom:19mm;width:18.5mm">')
+    def one(k): save(O / f"c-{k}.html", f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>표지</title><link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet"><style>{css}{K.CSS}</style><body>' + (S[k] if "<section" in S[k] else f'<section class="pg" style="padding:0">{S[k]}</section>') + "</body></html>")
+    with ThreadPoolExecutor(5) as ex: list(ex.map(one, S))
+    CV = {k: fitz.open(O / f"c-{k}.pdf") for k in S}; assert all(len(d) == 1 for d in CV.values()), {k: len(d) for k, d in CV.items()}
+    cov = CV["title"]
+    r_ = CV["front"][0].rect; sp = fitz.open()  # 펼침 A3: 바깥면(뒤 + 앞), 안쪽 면(앞 뒷면 + 뒤 안쪽)
+    for l, q in (("back", "front"), ("inside", "about")):
+        p = sp.new_page(width=r_.width * 2, height=r_.height); p.show_pdf_page(r_, CV[l], 0); p.show_pdf_page(r_ + (r_.width, 0, r_.width, 0), CV[q], 0)
+    sp.save(O / "spread.pdf", garbage=4, deflate=True)
 
 # 4) 묶기
 pg = fitz.open(O / "pages.pdf"); W = {c["w"]: fitz.open(O / f'w{c["w"]}.pdf') for c in C}
@@ -162,8 +172,9 @@ for c in C:
     add(pg, k); B.insert_pdf(d, from_page=1, to_page=c["body"]); B.insert_pdf(pg, from_page=k + 1, to_page=k + c["wr"]); k += 1 + c["wr"]
 add(pg, k)
 for c in C: B.insert_pdf(W[c["w"]], from_page=1 + c["body"])
-if len(B) % 2 == 0: B.new_page(width=cov[1].rect.width, height=cov[1].rect.height)
-add(cov, 1)
+if not ADV:
+    if len(B) % 2 == 0: B.new_page(width=cov[1].rect.width, height=cov[1].rect.height)
+    add(cov, 1)
 # 쓰는 법의 견본 쪽
 mm = 72 / 25.4; SM = [(W[1], 3), (W[2], 1), (W[6], 3), (W[6], C[5]["body"] + 1)] if ADV else [(W[1], i) for i in (1, 2, 3, 17)]
 boxes = sorted([x["rect"] for x in B[1].get_drawings() if abs(x["rect"].width - 44 * mm) < 2 and abs(x["rect"].height - 62.2 * mm) < 2], key=lambda r: (round(r.y0), r.x0))
@@ -179,10 +190,21 @@ for p, to, t in goto:
 toc = [[1, "차례", 3]]
 for c in C: toc += [[1, f'{c["w"]}장 {c["topic"]}', c["open"]]] + [[2, f'{u["no"]:02d} {html.unescape(u["t"])}', u["p"]] for u in c["us"]]
 B.set_toc(toc + [[1, "정답과 해설", AO]]); B.set_metadata(dict(title=f"{NAME} (문법과 서술형)", author="이재,영어"))
+if ADV:  # 표지 한 장이 끝나고 다음 장부터 본문이 시작된다
+    for i, k in enumerate(("front", "inside")): B.insert_pdf(CV[k], start_at=i)
+    for k in ("about", "back"): B.insert_pdf(CV[k])
+    B.set_page_labels([dict(startpage=0, prefix="표지 ", style="D", firstpagenum=1), dict(startpage=2, prefix="", style="D", firstpagenum=1), dict(startpage=2 + LAST, prefix="표지 ", style="D", firstpagenum=3)])
 B.save(O / "book.pdf", garbage=4, deflate=True, use_objstms=1)
 
 # 5) 검사: 내지 글자·자리가 주차 완성본과 같은지(단원 번호·꼬리말 제외), 쪽 번호가 실제 쪽과 같은지
 B = fitz.open(O / "book.pdf")
+if ADV:
+    if len(B) != LAST + 4 or len(B) % 4: BAD.append(f"표지까지 {len(B)}쪽")
+    for p, to, t in goto:
+        if not any(l.get("page") == to + 1 for l in B[p + 1].get_links()): BAD.append(f"차례 링크 {t} 자리")
+    for l, t, p in B.get_toc():
+        if p < 3 or p > LAST + 2: BAD.append(f"책갈피 {t} {p}")
+    B.select(range(2, LAST + 2))
 if len(B) != LAST: BAD.append(f"전체 {len(B)}쪽, 예상 {LAST}")
 def words(p, num): return sorted((w[4], round(w[0]), round(w[1])) for w in p.get_text("words") if w[1] < 795 and not (w[3] < 95 and w[0] < 110 and w[4].isdigit()))
 n = 0
@@ -196,7 +218,7 @@ for c in C:
         if d[i].get_pixmap(dpi=30, clip=fitz.Rect(0, 95, 595, 795)).samples != B[q - 1].get_pixmap(dpi=30, clip=fitz.Rect(0, 95, 595, 795)).samples:
             e = sum(abs(s - t) > 40 for s, t in zip(d[i].get_pixmap(dpi=30, clip=fitz.Rect(0, 95, 595, 795)).samples, B[q - 1].get_pixmap(dpi=30, clip=fitz.Rect(0, 95, 595, 795)).samples))
             if e > (150 if ADV and c["w"] == 1 and i == len(d) - 1 else 30): BAD.append(f"{q}쪽 모양 다름 {e}")
-no_foot = {1, AO, LAST} | ({pn} if pn < LAST else set()) | {c["open"] for c in C}
+no_foot = {1, AO} | (set() if ADV else {LAST}) | ({pn} if pn < LAST else set()) | {c["open"] for c in C}
 for i, p in enumerate(B, 1):
     f = [w[4] for w in p.get_text("words") if w[1] > 795 and w[0] > 500]
     if i not in no_foot and f != [str(i)]: BAD.append(f"{i}쪽 쪽 번호 {f}")
