@@ -22,3 +22,7 @@ Secret 문법과 서술형 원고(weekNN/src.txt) 쓰는 법. 1주차만 옛 방
 클리닉 30문항: python clinic.py week01   → weekNN/clinic.txt를 읽어 clinic.pdf와 clinickey.pdf를 만든다. 제목 끝에 OK가 나와야 한다. 원고 문법은 hw.txt와 같고 @unit은 하나만 두며, "@area 단원 | 문항 번호들"로 1~30번을 단원에 나눈다(빠지거나 겹치면 멈춘다). @test 형식 jd(O/X + 이유)도 쓴다.
 
 실력편 기출 주차: python exam.py week-adv01   → week-adv01/data.py(지문·문항·출처·정답·해석)를 읽어 exam.pdf를 만들고 검사한다. 제목 끝에 OK, "빠짐 0"이 나와야 한다. 추가 모양은 exam.css.
+
+지문형 주차(실력편 6주차부터): @test 서술형 | rd. 모양은 read.css. @band 표지 띠 문구, @cue 구조 칸 이름(3개, | 로 나눔). @key가 없는 단원은 문항만 만든다.
+   문항 줄: "- " 지시문 / "p " 지문 / "n " 출처 / "g " 각주( / 로 나눔) / "c " 조건(여러 줄) / "w " 보기(여러 줄) / "s " 요약문 | 문장(빈칸 ____(A)____) / "> " 답 틀 / "= " 정답 / ": " 근거 / "k " 구조 칸의 답 / "v " 어휘 / "% " 해석
+   지문은 tpl.txt에 {{첫머리}}로 적고 python -X utf8 weekNN/fill.py로 원본 PDF에서 채운다.

@@ -18,6 +18,10 @@ $('.tests').forEach(p=>{const box=p.querySelector('.items'),B=[...box.children],
   const free=H-sum(),gap=free/Math.max(1,q._b.length-1);
   if(gap>17*mm){it.style.justifyContent='flex-start';it.style.gap=Math.min(12*mm,(free-34*mm)/q._b.length)+'px';const left=free-parseFloat(it.style.gap)*q._b.length;if(left>30*mm)it.insertAdjacentHTML('beforeend','<div class="nb again"><h3>틀린 문장 다시 쓰기</h3><div></div></div>')}
   q=q.nextElementSibling}});
+$('.rdp').forEach(p=>{const q=p.querySelector('.rq'),P=$('.ps',p),n=p.querySelector('.nb'),over=()=>q.scrollHeight>q.clientHeight+1||(n&&n.offsetHeight<24*mm),set=(z,l)=>P.forEach(e=>{e.style.fontSize=z+'pt';e.style.lineHeight=l});
+ let z=11.4,l=1.5;while(over()&&z>10){z-=.1;set(z,l)}while(over()&&l>1.36){l-=.02;set(z,l)}if(over())bad.push('지문'+p.dataset.u+':'+Math.round((q.scrollHeight-q.clientHeight)/mm)+'mm');
+ while(!over()&&l<(n?1.66:1.72)){l+=.02;set(z,l);if(over()){l-=.02;set(z,l);break}}
+ if(!n)q.style.justifyContent='space-between';p.dataset.z=z.toFixed(1)});
 $('.answers').forEach(p=>{const pool=p.querySelector('.pool'),B=[...pool.children];pool.remove();let q=p,cols=$('.two>div',p),k=0,HH=p.querySelector('.two').clientHeight;const blank=p.cloneNode(true);
  const next=()=>{if(++k>1){const m=blank.cloneNode(true);q.after(m);q=m;cols=$('.two>div',q);k=0}};
  let starts=B.map((b,i)=>b.querySelector('.ah')?i:-1).filter(i=>i>=0);
