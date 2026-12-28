@@ -27,4 +27,4 @@ Secret 문법과 서술형 원고(weekNN/src.txt) 쓰는 법. 1주차만 옛 방
    문항 줄: "- " 지시문 / "p " 지문 / "n " 출처 / "g " 각주( / 로 나눔) / "c " 조건(여러 줄) / "w " 보기(여러 줄) / "s " 요약문 | 문장(빈칸 ____(A)____) / "> " 답 틀 / "= " 정답 / ": " 근거 / "k " 구조 칸의 답 / "v " 어휘 / "% " 해석
    지문은 tpl.txt에 {{첫머리}}로 적고 python -X utf8 weekNN/fill.py로 원본 PDF에서 채운다.
 
-통합본: python bind.py(기본편, bind/) · python bind.py adv(실력편, bind-adv/: book.pdf 책, answer.pdf 정답지, spread.pdf 표지 펼침)   → 드라이브의 주차 완성본과 대조해 "문제 0"이 나와야 한다.
+통합본: python bind.py(기본편, bind/) · python bind.py adv(실력편, bind-adv/: book.pdf 책, answer.pdf 정답지, spread.pdf 표지 펼침) · python press.py 206 .11(실력편 인쇄용 표지, bind-adv/press.pdf)   → 드라이브의 주차 완성본과 대조해 "문제 0"이 나와야 한다.
