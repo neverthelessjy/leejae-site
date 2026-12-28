@@ -102,7 +102,7 @@ www.real-englishjy.co.kr 의 원본 저장소. 맥북 2대, 맥 1대, 윈도우 
 
 ## 진행 중인 작업
 
-- **GRAMMAR Advanced 12회 새 디자인 (2026-12-28 완성, 사용자 검수 대기)**: 드라이브 `16.교재작업\Nevertheless_Grammar\이재영_개인교재\Grammar Basic Advanced\Grammar Advanced\`의 `GRAMMAR Advanced 12회 2026 개정.pdf`(144쪽)를 오류를 고쳐 다시 조판했다. 결과는 같은 폴더 `2026 개정 새 디자인\`의 완성본(144쪽, 원본과 쪽 번호가 같음)과 점검표(250곳 + 마침표 70곳). 원본 PDF와 HWP는 고치지 않았다.
+- **GRAMMAR Advanced 12회 새 디자인 (2026-12-28 완성, 사용자 검수 대기)**: 드라이브 `16.교재작업\Nevertheless_Grammar\이재영_개인교재\Grammar Basic Advanced\Grammar Advanced\`의 `GRAMMAR Advanced 12회 2026 개정.pdf`(144쪽)를 오류를 고쳐 다시 조판했다. 결과는 같은 폴더 `2026 개정 새 디자인\`의 완성본(144쪽, 원본과 쪽 번호가 같음)과 점검표(251곳 + 마침표 70곳). 원본 PDF와 HWP는 고치지 않았다.
   - **틀**: 코발트 `#1d3fbb` + 주홍 `#ff5a36`. 장마다 색 표지, 옆면 장 번호표, 예문 상자, 연습문제 번호. 장 번호와 장 안의 번호를 차례대로 다시 매겼다. 원본에 흰 글자로 숨어 있던 답은 새 판에서도 흰 글자로 두었다. 속표지만 새로 만들었고 따로 있는 앞뒤 표지 PDF는 넣지 않았다.
   - **만드는 법**: 드라이브 `제작파일\`을 `book/gradv/`(저장소에 올리지 않음)로 복사한 뒤 그 안에서 `bash go.sh .95 <미리 볼 쪽…>`(생성·PDF·미리보기) → `python check.py`(원본 대조) → `bash rr.sh`(쪽 넘침). 고칠 글은 `errata.txt`(쪽|종류|원본|고침|설명)에 적으면 새 판과 점검표에 함께 들어간다. 표와 도식은 `custom.py`, 장·절 제목은 `heads.json`에 있다(종류 앞 `*`는 여기서 직접 고친 것). 점검표는 `python report.py` 뒤 `render.ps1 report.html pdf`. `check.py`에 문항 번호(1→01)와 표 머리글 차이로 34쪽이 나오는 것은 정상이다.
   - **다음**: 사용자가 고칠 곳을 알려 주면 `errata.txt`에 더해 다시 만든다. 문항을 고치면 정답지도 함께 고친다.
