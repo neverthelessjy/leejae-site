@@ -1,11 +1,19 @@
 # 1~8주차 완성본을 한 권으로 묶는다: python bind.py  → bind/book.pdf (끝에 "문제 0"이 나와야 한다)
+# 실력편: python bind.py adv → bind-adv/book.pdf (week-adv01은 exam.html, 나머지는 secret.html). 표지는 기본편 봉투를 남색으로 바꾸고 "예비고1" 자리에 "실력편"을 넣는다.
 # 표지는 드라이브의 "Secret 문서 교재 표지 (앞뒤).pdf"를 그대로 쓰고, 내지는 weekNN/secret.html에서 단원 번호·쪽 번호·꼬리말만 바꾼다.
-import re, json, pathlib, subprocess, html
+import re, sys, json, pathlib, subprocess, html
 from concurrent.futures import ThreadPoolExecutor
 import pymupdf as fitz
-H = pathlib.Path(__file__).parent.resolve(); O = H / "bind"; O.mkdir(exist_ok=True)
-D = pathlib.Path.home() / "내 드라이브(neverthelessjy@gmail.com)/16.교재작업/Secret 문법과 서술형/Secret 문서 기본편"
-cov = fitz.open(D / "Secret 문서 교재 표지 (앞뒤).pdf")
+ADV = "adv" in sys.argv; ED = "실력편" if ADV else "기본편"; NAME = "Secret 문서" + (" 실력편" if ADV else ""); SRC = "Secret 문법과 서술형" + (" 실력편" if ADV else "")
+H = pathlib.Path(__file__).parent.resolve(); O = H / ("bind-adv" if ADV else "bind"); O.mkdir(exist_ok=True)
+D = pathlib.Path.home() / "내 드라이브(neverthelessjy@gmail.com)/16.교재작업/Secret 문법과 서술형"
+cov = fitz.open(D / "Secret 문서 기본편/Secret 문서 교재 표지 (앞뒤).pdf"); D = D / f"Secret 문서 {ED}"
+NAVY = {"#1e5140": "#1f3f66", "#17402f": "#172f4e", "#0c261b": "#0b1a2e", "#071a12": "#060f1c"}
+def hue(s):
+    if ADV:
+        for a, b in NAVY.items(): s = s.replace(a, b)
+    return s
+stem = lambda w: H / (f"week-adv{w:02d}/" + ("exam" if w == 1 else "secret") if ADV else f"week{w:02d}/secret")
 N = range(1, 9); BAD = []
 def save(f, s):  # 내용이 그대로면 PDF를 다시 뽑지 않는다
     if f.exists() and f.with_suffix(".pdf").exists() and f.read_text(encoding="utf-8") == s: return
@@ -15,20 +23,22 @@ def render(f): subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "
 # 1) 주차별 쪽 구성 읽기와 쪽 번호 배정: 앞붙이 4쪽, 장마다 장 표지(홀수 쪽) + 본문 + 오답 정리
 C, pn, off = [], 5, 0
 for w in N:
-    src = (H / f"week{w:02d}/secret.html").read_text(encoding="utf-8"); d = fitz.open(H / f"week{w:02d}/secret.pdf")
-    topic = re.search(r"서술형 · \d주차 ([^<]+)</span>", src)[1]
+    src = stem(w).with_suffix(".html").read_text(encoding="utf-8"); d = fitz.open(stem(w).with_suffix(".pdf"))
+    topic = re.search(r"서술형(?: 실력편)? · \d주차 ([^<]+)</span>", src)[1]
     us = []; ans = []
     for i in range(1, len(d)):
         x = [s for s in d[i].get_text().split("\n") if s.strip()]
+        if "정답" in x[1:2] + x[3:5]: ans.append(i); continue
+        if x[1] == "정리": continue  # 기출 주차의 어법 포인트 쪽
         no = int(x[1])
-        if "정답" in x[3:5]: ans.append(i)
+        if False: pass
         elif no > len(us): us.append(dict(no=off + no, first=i))
     tt = re.findall(r'<span class="n">(\d\d)</span><h1>(.+?)</h1>', src); names = dict((int(a), b) for a, b in tt)
     for j, u in enumerate(us, 1): u["t"] = names[j]
-    c = dict(w=w, topic=topic, src=src, off=off, us=us, ans=ans, body=len(d) - 1 - len(ans), open=pn); C.append(c)
-    assert pn % 2 == 1 and c["body"] % 2 == 0 and len(ans) == len(us), w
+    c = dict(w=w, topic=topic, src=src, off=off, us=us, ans=ans, body=len(d) - 1 - len(ans), open=pn); c["wr"] = 1 + c["body"] % 2; C.append(c)  # 본문이 홀수 쪽이면 오답 정리를 두 쪽 넣어 다음 장도 홀수 쪽에서 시작한다
+    assert pn % 2 == 1 and (ADV or c["body"] % 2 == 0 and len(ans) == len(us)), w
     for u in us: u["p"] = pn + u["first"]
-    pn += 1 + c["body"] + 1; off += len(us)
+    pn += 1 + c["body"] + c["wr"]; off += len(us)
 AO = pn; pn += 1
 for c in C:
     c["ap"] = pn; pn += len(c["ans"])
@@ -37,14 +47,15 @@ print("정답", AO, "뒤표지", LAST)
 
 # 2) 주차별 내지
 def week(c):
-    s = c["src"].replace(f'Secret 문법과 서술형 · {c["w"]}주차 ', f'Secret 문서 · {c["w"]}장 ')
+    s = c["src"].replace(f'{SRC} · {c["w"]}주차 ', f'{NAME} · {c["w"]}장 ')
+    s = re.sub(r'<div><div class="a"><span></span><div>표지 빈칸: .*?</div></div></div>', "", s)  # 주차 표지가 빠지므로 표지 빈칸의 답도 뺀다
     s = re.sub(r'<span class="n">(\d\d)</span>', lambda m: f'<span class="n">{int(m[1]) + c["off"]:02d}</span>', s)
     P = [0] + [c["open"] + i for i in range(1, c["body"] + 1)] + [c["ap"] + i for i in range(len(c["ans"]))]
     s = s.replace("</body>", f'<script>document.fonts.ready.then(()=>{{const P={json.dumps(P)};document.querySelectorAll(".pg").forEach((p,i)=>{{const b=p.querySelector(".foot b");if(b)b.textContent=P[i]}})}})</script></body>')
     f = O / f'w{c["w"]}.html'; save(f, s)
 
 # 3) 앞붙이·장 표지·오답 정리·정답 표지
-svg = cov[0].get_svg_image(text_as_path=True)
+svg = hue(cov[0].get_svg_image(text_as_path=True))
 A = "../../../promo/assets"
 css = (H / "style.css").read_text(encoding="utf-8").replace("url(A", f"url({A}") + """
 .mj{font-family:"Nanum Myeongjo",serif}
@@ -86,18 +97,29 @@ table.rec{border-collapse:collapse;width:100%;margin-top:6mm;font-size:9pt;table
 .wrg .l i{display:inline-block;width:14mm;border-bottom:.6pt solid #8d8d8d;height:4mm}
 .wrg .r2{padding:3mm 4mm;display:flex;flex-direction:column;font-size:8.6pt;color:var(--mute)}.wrg .r2 u{flex:1;text-decoration:none;border-bottom:.6pt solid #a5a5a5}
 """
+if ADV: css += ".f h1{word-break:keep-all}.rec td{height:5.75mm;font-size:8.3pt}.rec{margin-top:4mm!important}.steps{gap:9mm 8mm}"
+css = hue(css)
 logo = f'<img class="logo" src="{A}/leejae-logo-bubble-black.png">'
 # 표지 그림에서 끈과 단추(첫 그림자 선 ~ 세로선 앞)만 가져와 장 표지의 봉투에 얹는다
-rows_ = svg[svg.index("</defs>"):].split("\n"); i0 = next(i for i, l in enumerate(rows_) if 'stroke="#071a12"' in l); i1 = next(i for i, l in enumerate(rows_) if "M190 0H191" in l)
+rows_ = svg[svg.index("</defs>"):].split("\n"); i0 = next(i for i, l in enumerate(rows_) if hue('stroke="#071a12"') in l); i1 = next(i for i, l in enumerate(rows_) if "M190 0H191" in l)
 STR = "".join(l for l in rows_[i0:i1] if l.startswith("<path"))
-FOLD = f'<svg class="fold" viewBox="0 0 594.96 841.92" preserveAspectRatio="none"><path d="M0 570L37.5 611.25H558L595.5 570V842.25H0Z" fill="#17402f"/><path d="M0 570L37.5 611.25H558L595.5 570" fill="none" stroke="#0c261b" stroke-width="2.25"/>{STR}</svg>'
+FOLD = hue(f'<svg class="fold" viewBox="0 0 594.96 841.92" preserveAspectRatio="none"><path d="M0 570L37.5 611.25H558L595.5 570V842.25H0Z" fill="#17402f"/><path d="M0 570L37.5 611.25H558L595.5 570" fill="none" stroke="#0c261b" stroke-width="2.25"/>{STR}</svg>')
 def fold(): return FOLD
 def opener(j, no, title, rows):
     rows = rows.replace("′", '<span style="font-family:NK">′</span>')  # 나눔명조에 없는 글자
     return f'<section class="pg f">{fold()}<div class="ln"></div><div class="no">{no}<small>{j}</small></div><h1>{title}</h1><div class="ul"{"" if j else " style=top:70mm"}>{rows}</div>{logo}</section>'
-foot = lambda t, n: f'<div class="foot"><span>Secret 문서 · {t}</span><b>{n}</b></div>'
+foot = lambda t, n: f'<div class="foot"><span>{NAME} · {t}</span><b>{n}</b></div>'
 P = []
-P.append(f'''<section class="pg p"><h1>이 책을 쓰는 법</h1><p class="s">한 단원은 개념, 필기, Test 순서로 이어진다. 정답과 해설은 책 뒤에 모았다.</p>
+HOW = """<section class="pg p"><h1>이 책을 쓰는 법</h1><p class="s">1장은 학교 기출, 2~5장은 문법, 6~8장은 글 읽고 쓰기이다. 정답과 해설은 책 뒤에 모았다.</p>
+<div class="steps"><div class="c"><div class="sh"></div><div><h3><i>1</i>기출 (1장)</h3><p>학교 시험에 나온 글과 문항이다. 고칠 말과 까닭까지 적는다. 장 끝의 표에서 자주 나온 어법을 확인한다.</p></div></div>
+<div class="c"><div class="sh"></div><div><h3><i>2</i>개념과 Test (2~5장)</h3><p>개념의 빈칸을 채우고, 마주 보는 필기 쪽에 수업 설명을 적는다. 그다음 Test와 실전 Test를 푼다.</p></div></div>
+<div class="c"><div class="sh"></div><div><h3><i>3</i>서술형 (6~8장)</h3><p>글을 읽고 주제, 요지, 요약문을 쓴다. 조건을 먼저 읽고, 맨 아래 회색 줄에 글의 뼈대를 적는다.</p></div></div>
+<div class="c"><div class="sh"></div><div><h3><i>4</i>정답과 해설</h3><p>정답과 근거를 확인한다. 틀린 문항은 장 끝의 ‘오답 정리’에 옮겨 다시 쓴다.</p></div></div></div>
+<div class="mk"><div><span class="hard">고난도</span><span>번호표가 빨간 문항이다. 다른 문항을 먼저 풀고 돌아와도 된다.</span></div>
+<div><b style="background:#141414;color:#fff;border-radius:.8mm;padding:.2mm 2mm;justify-self:start;font-size:8.6pt">실전</b><span>2~5장에서 앞의 Test를 푼 뒤에 푸는 문항이다.</span></div>
+<div><b class="en" style="font-size:11.5pt"><u style="text-decoration:none;border-bottom:1.2pt solid #c8142f">be</u></b><span>2~5장의 영작 어구에서 빨간 밑줄이 있는 말은 필요하면 모양을 바꿔 쓴다.</span></div></div>""" + foot("이 책을 쓰는 법", 2) + "</section>"
+if ADV: P.append(HOW)
+else: P.append(f'''<section class="pg p"><h1>이 책을 쓰는 법</h1><p class="s">한 단원은 개념, 필기, Test 순서로 이어진다. 정답과 해설은 책 뒤에 모았다.</p>
 <div class="steps"><div class="c"><div class="sh"></div><div><h3><i>1</i>개념</h3><p>‘먼저 풀어 보기’로 아는 것과 모르는 것을 가른다. 그다음 ‘답을 찾는 열쇠’의 빈칸을 채운다.</p></div></div>
 <div class="c"><div class="sh"></div><div><h3><i>2</i>필기</h3><p>개념과 마주 보는 쪽이다. 수업 설명을 열쇠 번호에 맞춰 적고, 맨 아래에 내 문장을 쓴다.</p></div></div>
 <div class="c"><div class="sh"></div><div><h3><i>3</i>Test</h3><p>어법, 문장 전환, 배열·조건 영작을 푼다. 틀린 곳을 고칠 때는 고친 말까지 적는다.</p></div></div>
@@ -111,14 +133,24 @@ P.append(f'<section class="pg p"><h1>학습 기록표</h1><table class="rec"><co
 for c in C:
     P.append(opener("장", c["w"], c["topic"], "".join(f'<div><i>{u["no"]:02d}</i><span>{u["t"]}</span><b>{u["p"]}</b></div>' for u in c["us"])))
     row = '<div><div class="l">단원 <i></i><br>Test <i></i><br>번호 <i></i></div><div class="r2">틀린 까닭<u style="flex:.8"></u><span style="margin-top:2mm">바르게 다시 쓰기</span><u></u><u></u></div></div>'
-    P.append(f'<section class="pg"><div class="head"><span class="unit" style="padding:0 3mm;display:flex;align-items:center;writing-mode:horizontal-tb;font-size:14pt;letter-spacing:0">{c["w"]}장</span><h1 style="padding-left:5mm">오답 정리</h1><div class="badge"><b>복습</b><span>{c["topic"]}</span></div></div><div class="wrg">{row * 5}</div>{foot(f"""{c["w"]}장 {c["topic"]}""", c["open"] + c["body"] + 1)}</section>')
+    if ADV and c["w"] in (1, 6, 7, 8): row = row.replace("Test <i></i><br>번호", "문항 <i></i><br>날짜")
+    for z in range(c["wr"]): P.append(f'<section class="pg"><div class="head"><span class="unit" style="padding:0 3mm;display:flex;align-items:center;writing-mode:horizontal-tb;font-size:14pt;letter-spacing:0">{c["w"]}장</span><h1 style="padding-left:5mm">오답 정리</h1><div class="badge"><b>복습</b><span>{c["topic"]}</span></div></div><div class="wrg">{row * 5}</div>{foot(f"""{c["w"]}장 {c["topic"]}""", c["open"] + c["body"] + 1 + z)}</section>')
 P.append(opener("", "", "정답과 해설", "".join(f'<div><i>{c["w"]}장</i><span>{c["topic"]}</span><b>{c["ap"]}</b></div>' for c in C)))
-PAGES = f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>Secret 문서</title><link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet"><style>{css}</style><body>{"".join(P)}</body></html>'
+PAGES = f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>{NAME}</title><link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet"><style>{css}</style><body>{"".join(P)}</body></html>'
 with ThreadPoolExecutor(4) as ex: list(ex.map(lambda f: f(), [lambda c=c: week(c) for c in C] + [lambda: save(O / "pages.html", PAGES)]))
+
+if ADV:  # 표지: 앞면 왼쪽 "예비고1"만 "실력편"으로 바꾼다
+    for i in (0, 1):
+        v = hue(cov[i].get_svg_image(text_as_path=True)).replace("<svg ", '<svg style="position:absolute;left:0;top:0;width:210mm;height:297mm" ', 1)
+        if i == 0:
+            v, k = re.subn(r'<use data-text="[^"]*" xlink:href="[^"]*" transform="matrix\(15,0,0,-15,(?:54|68|82|96)[.\d]*,384.75\)"[^>]*/>', "", v); assert k == 4, k
+            v += '<div style="position:absolute;left:54pt;top:373.4pt;font:700 15pt/1 \'Nanum Myeongjo\';color:#e6ebe8">실력편</div>'
+        save(O / f"cov{i}.html", f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>표지</title><link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700&display=swap" rel="stylesheet"><style>{css}</style><body><section class="pg" style="padding:0">{v}</section></body></html>')
+    a_, b_ = [fitz.open(O / f"cov{i}.pdf") for i in (0, 1)]; assert len(a_) == len(b_) == 1; a_.insert_pdf(b_); cov = a_
 
 # 4) 묶기
 pg = fitz.open(O / "pages.pdf"); W = {c["w"]: fitz.open(O / f'w{c["w"]}.pdf') for c in C}
-if len(pg) != 4 + 16: BAD.append(f"앞붙이 쪽수 {len(pg)}")
+if len(pg) != 4 + 8 + sum(c["wr"] for c in C): BAD.append(f"앞붙이 쪽수 {len(pg)}")
 B = fitz.open(); add = lambda d, i: B.insert_pdf(d, from_page=i, to_page=i)
 add(cov, 0)
 for i in range(3): add(pg, i)
@@ -127,17 +159,17 @@ for c in C:
     d = W[c["w"]]
     if len(d) != 1 + c["body"] + len(c["ans"]): BAD.append(f'{c["w"]}장 쪽수 {len(d)}')
     if "OVERFLOW" in d.metadata["title"]: BAD.append(d.metadata["title"])
-    add(pg, k); B.insert_pdf(d, from_page=1, to_page=c["body"]); add(pg, k + 1); k += 2
+    add(pg, k); B.insert_pdf(d, from_page=1, to_page=c["body"]); B.insert_pdf(pg, from_page=k + 1, to_page=k + c["wr"]); k += 1 + c["wr"]
 add(pg, k)
 for c in C: B.insert_pdf(W[c["w"]], from_page=1 + c["body"])
 if len(B) % 2 == 0: B.new_page(width=cov[1].rect.width, height=cov[1].rect.height)
 add(cov, 1)
 # 쓰는 법의 견본 쪽
-mm = 72 / 25.4; a = W[1]
+mm = 72 / 25.4; SM = [(W[1], 3), (W[2], 1), (W[6], 3), (W[6], C[5]["body"] + 1)] if ADV else [(W[1], i) for i in (1, 2, 3, 17)]
 boxes = sorted([x["rect"] for x in B[1].get_drawings() if abs(x["rect"].width - 44 * mm) < 2 and abs(x["rect"].height - 62.2 * mm) < 2], key=lambda r: (round(r.y0), r.x0))
 uniq = [r for i, r in enumerate(boxes) if i == 0 or abs(r.x0 - boxes[i-1].x0) + abs(r.y0 - boxes[i-1].y0) > 5]
 if len(uniq) != 4: BAD.append(f"견본 상자 {len(uniq)}")
-for r, i in zip(uniq, (1, 2, 3, 17)): B[1].show_pdf_page(r, a, i)
+for r, (a, i) in zip(uniq, SM): B[1].show_pdf_page(r, a, i)
 # 차례 링크와 책갈피
 goto = [(3, c["open"], str(c["open"])) for c in C] + [(3, u["p"], str(u["p"])) for c in C for u in c["us"]] + [(3, AO, str(AO))]
 for p, to, t in goto:
@@ -146,7 +178,7 @@ for p, to, t in goto:
     x0, y0, x1, y1 = hit[0][:4]; page.insert_link(dict(kind=fitz.LINK_GOTO, page=to - 1) | {"from": fitz.Rect(x1 - 230, y0 - 2, x1, y1 + 2)})
 toc = [[1, "차례", 3]]
 for c in C: toc += [[1, f'{c["w"]}장 {c["topic"]}', c["open"]]] + [[2, f'{u["no"]:02d} {html.unescape(u["t"])}', u["p"]] for u in c["us"]]
-B.set_toc(toc + [[1, "정답과 해설", AO]]); B.set_metadata(dict(title="Secret 문서 (문법과 서술형)", author="이재,영어"))
+B.set_toc(toc + [[1, "정답과 해설", AO]]); B.set_metadata(dict(title=f"{NAME} (문법과 서술형)", author="이재,영어"))
 B.save(O / "book.pdf", garbage=4, deflate=True, use_objstms=1)
 
 # 5) 검사: 내지 글자·자리가 주차 완성본과 같은지(단원 번호·꼬리말 제외), 쪽 번호가 실제 쪽과 같은지
@@ -155,20 +187,21 @@ if len(B) != LAST: BAD.append(f"전체 {len(B)}쪽, 예상 {LAST}")
 def words(p, num): return sorted((w[4], round(w[0]), round(w[1])) for w in p.get_text("words") if w[1] < 795 and not (w[3] < 95 and w[0] < 110 and w[4].isdigit()))
 n = 0
 for c in C:
-    d = fitz.open(D / f'Secret 문법과 서술형 {c["w"]}주차 완성.pdf')
+    d = fitz.open(D / f'{SRC} {c["w"]}주차 완성.pdf')
     for i in range(1, len(d)):
         q = c["open"] + i if i <= c["body"] else c["ap"] + i - c["body"] - 1; n += 1
         x, y = words(d[i], 0), words(B[q - 1], 0)
+        if ADV and c["w"] == 1 and i == len(d) - 1: x = [t for t in x if t[0] in {s[0] for s in y}]  # 뺀 "표지 빈칸" 줄
         if [t[0] for t in x] != [t[0] for t in y] or any(abs(s[1] - t[1]) + abs(s[2] - t[2]) > 3 for s, t in zip(x, y)): BAD.append(f'{c["w"]}주차 {i+1}쪽 ≠ {q}쪽')
         if d[i].get_pixmap(dpi=30, clip=fitz.Rect(0, 95, 595, 795)).samples != B[q - 1].get_pixmap(dpi=30, clip=fitz.Rect(0, 95, 595, 795)).samples:
             e = sum(abs(s - t) > 40 for s, t in zip(d[i].get_pixmap(dpi=30, clip=fitz.Rect(0, 95, 595, 795)).samples, B[q - 1].get_pixmap(dpi=30, clip=fitz.Rect(0, 95, 595, 795)).samples))
-            if e > 30: BAD.append(f"{q}쪽 모양 다름 {e}")
-no_foot = {1, AO, LAST} | {c["open"] for c in C}
+            if e > (150 if ADV and c["w"] == 1 and i == len(d) - 1 else 30): BAD.append(f"{q}쪽 모양 다름 {e}")
+no_foot = {1, AO, LAST} | ({pn} if pn < LAST else set()) | {c["open"] for c in C}
 for i, p in enumerate(B, 1):
     f = [w[4] for w in p.get_text("words") if w[1] > 795 and w[0] > 500]
     if i not in no_foot and f != [str(i)]: BAD.append(f"{i}쪽 쪽 번호 {f}")
 for c in C:
     for u in c["us"]:
         t = B[u["p"] - 1].get_text(); 
-        if f'{u["no"]:02d}' not in t.split("\n")[:4] or "개념" not in t: BAD.append(f'단원 {u["no"]} 자리')
+        if f'{u["no"]:02d}' not in t.split("\n")[:4] or not (ADV and c["w"] == 1) and "개념" not in t and "실전" not in t: BAD.append(f'단원 {u["no"]} 자리')
 print(len(B), "쪽, 대조", n, "쪽 | 문제", len(BAD), *BAD[:20], sep="\n" if BAD else " ")
