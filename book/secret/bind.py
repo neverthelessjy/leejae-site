@@ -4,7 +4,7 @@ import re, json, pathlib, subprocess, html
 from concurrent.futures import ThreadPoolExecutor
 import pymupdf as fitz
 H = pathlib.Path(__file__).parent.resolve(); O = H / "bind"; O.mkdir(exist_ok=True)
-D = pathlib.Path.home() / "내 드라이브(neverthelessjy@gmail.com)/16.교재작업/Secret 문법과 서술형"
+D = pathlib.Path.home() / "내 드라이브(neverthelessjy@gmail.com)/16.교재작업/Secret 문법과 서술형/Secret 문서 기본편"
 cov = fitz.open(D / "Secret 문서 교재 표지 (앞뒤).pdf")
 N = range(1, 9); BAD = []
 def save(f, s):  # 내용이 그대로면 PDF를 다시 뽑지 않는다

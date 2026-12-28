@@ -3,7 +3,7 @@ import re, sys, pathlib, fitz
 from collections import Counter
 from make import load
 wk = sys.argv[1]; W, U = load(wk); H = pathlib.Path(__file__).parent
-D = pathlib.Path.home() / "내 드라이브(neverthelessjy@gmail.com)/16.교재작업/Secret 문법과 서술형"
+D = pathlib.Path.home() / "내 드라이브(neverthelessjy@gmail.com)/16.교재작업/Secret 문법과 서술형/Secret 문서 기본편"
 n = lambda s: re.sub(r"[^A-Za-z0-9가-힣]", "", re.sub(r"<[^>]+>|&\w+;", "", s).replace("ﬁ", "fi"))
 d = fitz.open(D / f'Secret 문법과 서술형 {W["n"]}주차.pdf')
 g = lambda d: re.sub(r"Rank[\d]+", "", n(re.sub(r"Rank [\d, ]+", "", "".join(p.get_text() for p in d))))

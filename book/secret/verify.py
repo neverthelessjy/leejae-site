@@ -3,7 +3,7 @@ from collections import Counter
 sys.path.insert(0,'book/secret/week01'); sys.dont_write_bytecode=True
 from data import UNITS
 n=lambda s:re.sub(r"[^A-Za-z0-9가-힣]","",re.sub(r"<[^>]+>","",s))
-d=fitz.open("C:/Users/nevertheless/내 드라이브(neverthelessjy@gmail.com)/16.교재작업/Secret 문법과 서술형/Secret 문법과 서술형 1주차.pdf")
+d=fitz.open("C:/Users/nevertheless/내 드라이브(neverthelessjy@gmail.com)/16.교재작업/Secret 문법과 서술형/Secret 문서 기본편/Secret 문법과 서술형 1주차.pdf")
 src=n("".join(p.get_text() for p in d)); src=re.sub(r"Rank[\d]+","",src)
 o=fitz.open('book/secret/week01/secret.pdf'); out=n("".join(p.get_text() for p in o))
 bad=0; W=lambda s:Counter(re.findall(r"[a-z0-9]+",re.sub(r"<[^>]+>|\(.*?\)","",s).replace('__','').lower()))
