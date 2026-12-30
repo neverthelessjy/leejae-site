@@ -33,5 +33,8 @@ def run(k):
         m = re.search(r'data-check="([^"]*)"', d)
         return k, im.size, m and m[1].replace('&quot;', '"')
 
-with ThreadPoolExecutor(2) as ex:
-    for r in ex.map(run, NAME): print(*r)
+def main():
+    with ThreadPoolExecutor(2) as ex:
+        for r in ex.map(run, NAME): print(*r)
+
+if __name__ == '__main__': main()
