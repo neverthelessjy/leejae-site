@@ -1,0 +1,22 @@
+[
+ {"date":"2027-01-07","topic":"수일치","q":"The number of students taking online classes [has / have] grown.","a":"has",
+  "ko":"온라인 수업을 듣는 학생의 수가 늘었다.",
+  "why":"주어는 students가 아니라 The number입니다. ‘~의 수’는 하나의 수치이므로 단수 동사를 씁니다.",
+  "cmp":"A number of students <b>have</b> signed up.","cmpko":"a number of는 ‘많은’이라는 뜻이라 복수 동사를 씁니다.",
+  "hook":"students만 보고 고르면 틀립니다. has일까요, have일까요?"},
+ {"date":"2027-01-14","topic":"분사","q":"Most of the problems [discussing / discussed] at the meeting remain unsolved.","a":"discussed",
+  "ko":"회의에서 논의된 문제 대부분은 아직 해결되지 않았다.",
+  "why":"문제는 논의하는 쪽이 아니라 논의되는 쪽입니다. 꾸밈을 받는 명사와 수동 관계이므로 과거분사를 씁니다.",
+  "cmp":"The students <b>discussing</b> the problems look serious.","cmpko":"학생들은 논의하는 쪽이므로 현재분사를 씁니다.",
+  "hook":"문제가 논의할까요, 논의될까요? 이 질문 하나면 풀립니다."},
+ {"date":"2027-01-21","topic":"관계사","q":"This is the town [which / where] my father was born.","a":"where",
+  "ko":"이곳은 우리 아버지가 태어나신 마을이다.",
+  "why":"뒤에 오는 my father was born은 빠진 성분이 없는 완전한 절입니다. 그래서 관계부사 where를 씁니다.",
+  "cmp":"This is the town <b>which</b> my father visited.","cmpko":"visited의 목적어가 빠졌으므로 관계대명사를 씁니다.",
+  "hook":"앞의 the town이 장소라서 where일까요? 이유가 틀리면 다음 문제에서 틀립니다."},
+ {"date":"2027-01-28","topic":"what과 that","q":"[What / That] she said at the meeting changed my mind.","a":"What",
+  "ko":"그녀가 회의에서 한 말이 내 마음을 바꾸었다.",
+  "why":"said의 목적어가 빠져 있고 앞에 선행사도 없습니다. 그래서 ‘~하는 것’이라는 뜻의 What을 씁니다.",
+  "cmp":"<b>That</b> she said nothing surprised me.","cmpko":"said의 목적어 nothing이 있어 빠진 성분이 없으므로 접속사 that을 씁니다.",
+  "hook":"둘 다 ‘~것’으로 해석됩니다. 해석 말고 무엇을 봐야 할까요?"}
+]
