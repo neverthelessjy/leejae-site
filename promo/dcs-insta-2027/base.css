@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+@font-face{font-family:NK;src:url(../assets/fonts/NotoSansKR-500.ttf);font-weight:500}
+@font-face{font-family:NK;src:url(../assets/fonts/NotoSansKR-700.ttf);font-weight:700}
+@font-face{font-family:NK;src:url(../assets/fonts/NotoSansKR-900.ttf);font-weight:900}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;font-family:NK,sans-serif;font-weight:500;word-break:keep-all}
+.card{width:1080px;height:1350px;position:relative;overflow:hidden;padding:96px 84px;display:flex;flex-direction:column}
+.pf{font-family:'Playfair Display',serif;font-weight:700;font-variant-numeric:lining-nums}
+h2{font-weight:900;font-size:78px;line-height:1.24;letter-spacing:-.03em}
+.sub{font-size:36px;line-height:1.55}
+.logos{display:flex;align-items:center;gap:28px}
+.logos .lj{height:128px}.logos .dcs{height:68px;border-radius:8px}
+.logos span{font-size:36px;opacity:.6}
+.cover{padding:0}.cover .top{flex:1;padding:92px 84px 0;position:relative}
+.band{height:230px;padding:0 84px;display:flex;align-items:center;justify-content:space-between}
+.band .t{font-size:38px;line-height:1.5;font-weight:700}.band .t b{font-size:50px;font-weight:900}
+.tel{margin-top:auto}
+.tel p{display:flex;justify-content:space-between;align-items:center;border-top:3px solid;padding:26px 0;font-size:40px;font-weight:700}
+.tel b{font-size:62px;font-weight:900;letter-spacing:-.01em}
+.go{font-size:40px;font-weight:700;text-align:center;padding:34px;margin-top:14px}
