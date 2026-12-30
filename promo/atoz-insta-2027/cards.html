@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>A to Z 문법특강 인스타 카드</title>
+<!-- 1080×1350 카드 5장. 뽑기: node render.js <저장 폴더> -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Noto+Serif+KR:wght@800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0d0f17;--cream:#f4f1ea;--gold:#c9a45c;--line:#323850;--soft:#c3c6cf}
+body{background:#555;font-family:'Noto Sans KR',sans-serif;word-break:keep-all}
+.card{width:1080px;height:1350px;background:var(--ink);color:var(--cream);position:relative;overflow:hidden;padding:96px 84px;display:flex;flex-direction:column;margin-bottom:40px}
+.pf{font-variant-numeric:lining-nums;font-family:'Playfair Display','Noto Serif KR',serif;font-weight:700}
+.sf{font-family:'Noto Serif KR',serif;font-weight:800}
+.g{color:var(--gold)}
+h2{font-family:'Noto Serif KR',serif;font-weight:800;font-size:76px;line-height:1.28;letter-spacing:-.02em}
+.sub{font-size:36px;line-height:1.55;color:var(--soft);margin-top:24px}
+/* 1 표지 */
+#c1{padding:0}
+#c1 .top{flex:1;padding:100px 84px 0}
+#c1 .who{font-size:38px;font-weight:700;color:var(--gold)}
+#c1 h1{font-size:216px;line-height:.98;margin:52px 0 60px -8px;letter-spacing:-.02em}
+#c1 h1 i{display:block;color:var(--gold);font-size:212px}
+#c1 .hook{font-size:66px;line-height:1.36;letter-spacing:-.02em}
+.band{background:var(--cream);color:var(--ink);padding:44px 84px;display:flex;align-items:center;justify-content:space-between}
+.band img{height:150px;display:block}
+.band .d{font-size:36px;line-height:1.6;font-weight:500}
+.band .d b{font-size:44px;font-weight:700;display:inline-block;min-width:170px}
+/* 2 점검 */
+.chk{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(6,1fr);column-gap:56px;margin-top:52px;flex:1}
+.chk div{display:flex;align-items:center;gap:24px;border-top:1px solid var(--line);font-size:38px;font-weight:500;white-space:nowrap}
+.chk div::before{content:"";width:40px;height:40px;border:3px solid var(--gold);flex:none}
+/* 3 수업 */
+.bar{display:flex;gap:8px;margin-top:64px;height:460px;flex-direction:column}
+.bar div{display:flex;align-items:center;justify-content:space-between;padding:0 40px;font-size:38px;font-weight:700}
+.bar .pf{font-size:60px}
+.b1,.b3{height:92px;background:#232838}
+.b2{flex:1;background:var(--gold);color:var(--ink)}
+.bar .b2{font-size:52px}.bar .b2 .pf{font-size:120px}
+.b2 small{display:block;font-size:34px;font-weight:500;margin-top:10px}
+.ex{margin-top:auto;font-size:38px;line-height:1.5}
+.ex p{border-top:1px solid var(--line);padding:26px 0}
+.ex b{color:var(--gold);display:inline-block;width:250px}
+/* 4 시간표 */
+.sch{flex:1;display:flex;flex-direction:column;margin-top:44px}
+.sch section{flex:1;border-top:3px solid var(--gold);display:flex;align-items:center;justify-content:space-between}
+.sch .day{font-size:136px;line-height:1.1;letter-spacing:-.03em}
+.sch .n{font-size:44px;font-weight:700;margin-bottom:8px}
+.sch .r{font-size:38px;line-height:1.7;text-align:right;color:var(--soft)}
+.sch .r b{color:var(--cream);font-size:46px}
+.time{background:var(--cream);color:var(--ink);padding:30px 40px;display:flex;justify-content:space-between;align-items:center;font-size:36px;font-weight:700}
+.time .pf{font-size:54px;white-space:nowrap}
+/* 5 상담 */
+#c5{background:var(--cream);color:var(--ink)}
+#c5 .logo{height:230px;align-self:flex-start;margin-bottom:56px}
+#c5 .sub{color:#4b4e58}
+.tel{margin-top:auto}
+.tel p{display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--ink);padding:32px 0;font-size:42px;font-weight:700}
+.tel .num{font-size:60px;font-weight:700;letter-spacing:-.01em}
+.go{background:var(--ink);color:var(--cream);font-size:42px;font-weight:700;text-align:center;padding:38px;margin-top:20px}
+</style></head><body>
+
+<div class="card" id="c1"><div class="top">
+  <div class="who">2026 겨울 · 중등부 문법특강</div>
+  <h1 class="pf">A to Z<i>Grammar</i></h1>
+  <div class="hook sf">겨울방학 12회 수업으로<br>영문법 전 범위 1회독</div></div>
+  <div class="band"><div class="d"><b>1/4(월)</b> 이재,영어 개강<br><b>1/5(화)</b> 대치메카 개강</div><img src="../assets/leejae-logo-bubble-black.png" alt="이재,영어"></div>
+</div>
+
+<div class="card" id="c2">
+  <h2>설명할 수 있는 단원에<br><span class="g">체크해 보세요</span></h2>
+  <div class="chk"><div>영문 Diagram</div><div>시제</div><div>태</div><div>부정사와 동명사</div><div>분사와 분사구문</div><div>전치사와 접속사</div><div>관계사</div><div>명사·관사·대명사</div><div>조동사·가정법</div><div>형용사·부사·비교</div><div>일치·화법</div><div>강조·도치</div></div>
+  <p class="sub">체크하지 못한 단원까지, 12회 수업에서 모두 다룹니다.</p>
+</div>
+
+<div class="card" id="c3">
+  <h2>배우고, 풀고,<br><span class="g">매 시간 확인합니다</span></h2>
+  <div class="bar"><div class="b1">Stamp Quiz · 지난 시간 복습<span class="pf">20분</span></div>
+  <div class="b2"><span>본 수업<small>개념 설명 + 문제 풀이</small></span><span class="pf">120분</span></div>
+  <div class="b3">질의응답 · 개별 질문<span class="pf">15분+</span></div></div>
+  <div class="ex"><p><b>매 시간</b>문법 확인 TEST</p><p><b>휴강 기간</b>개별 클리닉으로 빈틈 보충</p><p><b>교재</b>Grammar Advanced (자체 교재)</p></div>
+</div>
+
+<div class="card" id="c4">
+  <h2>편한 요일로<br><span class="g">고르시면 됩니다</span></h2>
+  <div class="sch"><section><div><div class="n">이재,영어</div><div class="day sf">월·금</div></div><div class="r"><b>1/4(월) 개강</b><br>2/26(금) 종강</div></section>
+  <section><div><div class="n">대치메카</div><div class="day sf">화·목</div></div><div class="r"><b>1/5(화) 개강</b><br>2/25(목) 종강</div></section></div>
+  <div class="time"><span>두 반 모두</span><span class="pf">AM 10:00 – 12:30 +α</span></div>
+  <p class="sub">같은 교재, 같은 커리큘럼. 이재영 T.가 직접 가르칩니다.</p>
+</div>
+
+<div class="card" id="c5">
+  <img class="logo" src="../assets/leejae-logo-bubble-black.png" alt="이재,영어">
+  <h2>지금 상담받고<br>1월에 시작하세요</h2>
+  <p class="sub">A to Z 문법특강 · 중등부 · 12회 완성</p>
+  <div class="tel"><p>이재,영어 <span class="num">010.3475.0519</span></p><p>대치메카 <span class="num">02.568.5202</span></p></div>
+  <div class="go">카카오톡 상담은 프로필 링크에서</div>
+</div>
+</body></html>
