@@ -18,9 +18,9 @@ V = {
     where='대치에스학원 휘경캠퍼스', logos=LJ + '<span>×</span><img class="dcs" src="../../DCS.jpeg">',
     fact=('개강 · 종강', '12/20 – 2/28', '총 10회 · 2월 7일 휴강'), per='12월 20일 개강 · 2월 28일 종강<br>총 10회 (2월 7일 휴강)',
     band='12/20 – 2/28 · 총 10회', tel=[('대치에스학원', '02.2244.8878'), ('이재,영어', '010.3475.0519')]),
- 'leejae': dict(name='이재,영어 고3 독바독(월)', day='월', dayl='월요일', time='PM 7:00 – 10:00', date=True, days='12/28 1/4 1/11 1/18 1/25 2/1 2/15 2/22 3/8 3/15'.split(),
-    where='이재,영어', logos=LJ, fact=('개강 · 종강', '12/28 – 3/15', '총 10회 · 2/8, 3/1 휴강'), per='12월 28일 개강 · 3월 15일 종강<br>총 10회 (2월 8일 · 3월 1일 휴강)',
-    band='12/28 – 3/15 · 총 10회', tel=[('이재,영어', '010.3475.0519')]),
+ 'leejae': dict(name='이재,영어 고3 독바독(월)', day='월', dayl='월요일', time='PM 7:00 – 10:00', date=True, days='12/28 1/4 1/11 1/18 1/25 2/1 2/15 2/22'.split(),
+    where='이재,영어', logos=LJ, fact=('개강 · 종강', '12/28 – 2/22', '총 8회 · 2월 8일 휴강'), per='12월 28일 개강 · 2월 22일 종강<br>총 8회 (2월 8일 휴강)',
+    band='12/28 – 2/22 · 총 8회', tel=[('이재,영어', '010.3475.0519')]),
 }
 CSS = """@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap');
 """ + ''.join(f"@font-face{{font-family:NK;src:url(../assets/fonts/NotoSansKR-{w}.ttf);font-weight:{w}}}\n" for w in (500, 700, 900)) + """
@@ -52,6 +52,7 @@ td.n{font-family:'Black Han Sans';font-weight:400;font-size:44px;color:var(--k);
 td.t{font-size:46px;font-weight:900;color:var(--k);letter-spacing:-.02em}tr>:last-child{text-align:right}
 tr:last-child td{background:var(--l);color:var(--k)}tr:last-child td.n{padding-left:14px}tr:last-child td:last-child{padding-right:14px}
 #c3{padding:76px 84px}
+.short tr:last-child td{background:none;color:var(--m)}.short tr:last-child td.n{padding-left:0;color:var(--k)}.short tr:last-child td.t{color:var(--k)}.short tr:last-child td:last-child{padding-right:0}
 .st{flex:1;display:flex;flex-direction:column;margin-top:48px}
 .st div{flex:1;border-top:4px solid var(--k);display:flex;align-items:center;gap:44px}
 .st b{font-family:'Black Han Sans';font-weight:400;font-size:84px;width:220px;flex-shrink:0}
@@ -89,11 +90,12 @@ def table(v):
     d = v['date']; days = v.get('days') or [c[0] for c in C]
     return ('<table><tr><th>회차</th>' + ('<th>날짜</th>' if d else '') + '<th>독해 유형</th><th>고3 모의고사</th></tr>' +
       ''.join(f'<tr><td class="n">{i:02}</td>' + (f'<td class="d">{days[i-1]}</td>' if d else '') + f'<td class="t">{b}</td><td>{c}</td></tr>'
-              for i, (a, b, c) in enumerate(C, 1)) + '</table>')
+              for i, (a, b, c) in enumerate(C[:len(days)], 1)) + '</table>')
 
 def page(css, body): return f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>{css}</style></head><body>{body}</body></html>'
 
 def insta(v):
+    k = 'short' if v.get('days') else ''  # 회차를 줄인 반은 마지막 줄(Final TEST) 강조를 뺀다
     tel = ''.join(f'<p>{a} <b>{b}</b></p>' for a, b in v['tel'])
     return page(INSTA, f"""
 <div class="card lime" id="c1"><div class="who">2027 겨울방학<br>고3 수능</div>
@@ -103,7 +105,7 @@ def insta(v):
 <div class="foot"><p><b>{v['dayl']} {v['time']}</b>{v['band']}</p><div class="logos">{v['logos']}</div></div></div>
 <div class="card black" id="c2"><h2>고3 겨울,<br><em>주 1회 3시간</em></h2><div class="day">{v['day']}</div><div class="time">{v['time']}</div>
 <div class="per">{v['per']}<br>{v['where']} · 이재영 T.</div></div>
-<div class="card" id="c3"><h2>수능 독해 유형,<br>10회로 끝까지</h2>{table(v)}</div>
+<div class="card {k}" id="c3"><h2>수능 독해 유형,<br>{'8회로 배웁니다' if k == 'short' else '10회로 끝까지'}</h2>{table(v)}</div>
 <div class="card lime" id="c4"><h2>매주<br>빠짐없이 합니다</h2><div class="st">
 <div><b>해석</b><p>해석쓰기 과제로<br>고난도 문장까지 문장분석</p></div><div><b>실전</b><p>매주 Mini TEST로<br>성취도 분석</p></div>
 <div><b>단어</b><p>매 시간 단어 TEST</p></div><div><b>질문</b><p>반별 단톡방 · 개별 톡방<br>24시간 질의응답</p></div></div></div>
