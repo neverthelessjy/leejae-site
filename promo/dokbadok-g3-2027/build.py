@@ -18,9 +18,9 @@ V = {
     where='대치에스학원 휘경캠퍼스', logos=LJ + '<span>×</span><img class="dcs" src="../../DCS.jpeg">',
     fact=('개강 · 종강', '12/20 – 2/28', '총 10회 · 2월 7일 휴강'), per='12월 20일 개강 · 2월 28일 종강<br>총 10회 (2월 7일 휴강)',
     band='12/20 – 2/28 · 총 10회', tel=[('대치에스학원', '02.2244.8878'), ('이재,영어', '010.3475.0519')]),
- 'leejae': dict(name='이재,영어 고3 독바독(월)', day='월', dayl='월요일', time='PM 7:00 – 10:00', date=True, days='12/28 1/4 1/11 1/18 1/25 2/1 2/15 2/22 3/1 3/8'.split(),
-    where='이재,영어', logos=LJ, fact=('개강 · 종강', '12/28 – 3/8', '총 10회 · 2월 8일 휴강'), per='12월 28일 개강 · 3월 8일 종강<br>총 10회 (2월 8일 휴강)',
-    band='12/28 – 3/8 · 총 10회', tel=[('이재,영어', '010.3475.0519')]),
+ 'leejae': dict(name='이재,영어 고3 독바독(월)', day='월', dayl='월요일', time='PM 7:00 – 10:00', date=True, days='12/28 1/4 1/11 1/18 1/25 2/1 2/15 2/22 3/8 3/15'.split(),
+    where='이재,영어', logos=LJ, fact=('개강 · 종강', '12/28 – 3/15', '총 10회 · 2/8, 3/1 휴강'), per='12월 28일 개강 · 3월 15일 종강<br>총 10회 (2월 8일 · 3월 1일 휴강)',
+    band='12/28 – 3/15 · 총 10회', tel=[('이재,영어', '010.3475.0519')]),
 }
 CSS = """@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap');
 """ + ''.join(f"@font-face{{font-family:NK;src:url(../assets/fonts/NotoSansKR-{w}.ttf);font-weight:{w}}}\n" for w in (500, 700, 900)) + """
