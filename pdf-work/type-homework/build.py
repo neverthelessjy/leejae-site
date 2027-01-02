@@ -117,6 +117,17 @@ def para(s):
     return squeeze(out.replace('\x01', '<br>'))
 flat = lambda s: squeeze(s.replace('\x01', ''))
 
+
+
+def polish(h):
+    """원본의 줄바꿈 자리에서 생긴 흠을 다듬는다(글자는 바꾸지 않음)."""
+    h = re.sub(r'</u>(\s*)<u>', r'\1', h)                                # 줄이 바뀌며 끊긴 밑줄
+    h = re.sub(r'(?<=[가-힣)])\s*(\*{2,3})\s*(?=[A-Za-z])', r' \1', h)     # 각주 사이 띄어쓰기
+    h = re.sub(r'(?<=[다요]\.)\s*→', '<br>→', h)                          # 요약문 해석은 새 줄에서
+    h = re.sub(r'_{3,}(?:\s+_{3,})+', lambda m: re.sub(r'\s', '', m[0]), h)   # 둘로 끊긴 빈칸
+    return re.sub(r'_{20,}', lambda m: '<wbr>'.join(re.findall('_{1,4}', m[0])), h)   # 긴 빈칸 앞줄이 벌어지지 않게
+
+
 L = lines(pymupdf.open(SRC))
 if os.environ.get('ONLY'):   # 합본에는 다음 유형의 제목과 저작권 안내문이 문항 뒤에 섞여 있다
     heads = {h.strip().replace(' ', '') for h in os.path.splitext(os.path.basename(SRC))[0].split('모음집', 1)[1].lstrip(' _0123456789').split(',')}
@@ -159,6 +170,9 @@ for t in L[:last_q]:
         t = t.replace('\x03', '')
         kind_ = q['type']
         if not p.replace('\uf000', '').strip():   # 요약문 화살표 줄
+            continue
+        if not q['body'] and re.match(r'^\[\d\s*점\]$', p):   # 배점이 지시문 다음 줄로 넘어간 경우
+            q['ask'] += ' ' + p
             continue
         second = q['boxes'] >= 2
         if kind_ == 'sum' and re.match(r'^\(A\)\s*\(B\)', p):
@@ -254,7 +268,7 @@ h1 small{display:block;font-size:9pt;font-weight:500;color:var(--sub);letter-spa
 .top{grid-column:1/-1;display:flex;align-items:baseline;gap:3mm;margin-bottom:2.5mm}
 .n{font-size:19pt;font-weight:900;color:var(--acc);line-height:1}
 .ask{font-size:10pt;font-weight:700}
-.src{margin-left:auto;font-size:8pt;color:var(--sub)}
+.src{margin-left:auto;white-space:nowrap;font-size:8pt;color:var(--sub)}
 .en{font-family:"Times New Roman",Times,serif;word-break:normal}
 .body{font-size:11pt;line-height:1.55;text-align:justify}
 u{text-underline-offset:2px}
@@ -413,5 +427,5 @@ for i, g in enumerate(pages, 1):
 keys = ''.join(f'<span><b>{q["n"]}</b>{ans[q["n"]]["key"]}</span>' for q in qs)
 sol = ''.join(f'<div class="s"><h2><b>{q["n"]}</b>{ans[q["n"]]["key"]}<small>{src(q)}</small></h2><p>{para(ans[q["n"]]["ko"]).replace("[해석]", "", 1).replace("<br>[해설]", "[해설]").replace("[해설]", "<br><b>[해설]</b> ").strip()}</p>{voc(ans[q["n"]]["voc"])}</div>' for q in qs)
 H += f'<div class="pg solpg"><div class="run"><b>{kind} 정답과 해석</b><span>{title} 유형별 과제</span></div><div class="keys">{keys}</div><div class="sol">{sol}</div>{foot(len(pages) + 1)}</div>'
-open(OUT, 'w', encoding='utf-8').write(f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>{title} {kind} 과제</title><style>{CSS}</style><body>{H}{JS_B if STYLE == "b" else ""}{JS_FIT}</body></html>')
+open(OUT, 'w', encoding='utf-8').write(f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>{title} {kind} 과제</title><style>{CSS}</style><body>{polish(H)}{JS_B if STYLE == "b" else ""}{JS_FIT}</body></html>')
 print(len(qs), '문항', kind)

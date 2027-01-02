@@ -12,7 +12,7 @@ read = lambda n: open(os.path.join(HERE, n), encoding='utf-8').read()
 B = read('build.py')
 core = {'__file__': os.path.join(HERE, 'build.py'), 're': re, 'html': html, 'os': os, 'sys': sys, 'pymupdf': pymupdf, 'CIRC': '①②③④⑤'}
 exec(B[B.index('def lines(doc):'):B.index('L = lines(')], core)
-lines, plain, squeeze, para, flat = (core[k] for k in ('lines', 'plain', 'squeeze', 'para', 'flat'))
+lines, plain, squeeze, para, flat, polish = (core[k] for k in ('lines', 'plain', 'squeeze', 'para', 'flat', 'polish'))
 BASE_CSS = B[B.index("CSS = '''") + 9:B.index("'''.replace('A/'")]
 exec(B[B.index('def voc(v):'):B.index('CSS_B = """')], core)
 voc = core['voc']
@@ -139,6 +139,8 @@ def regions(path, kind):
                 assert things, ('옮길 영역 없음', pno, tag)
                 clip = pymupdf.Rect(min(r.x0 for r in things) - 1, min(r.y0 for r in things) - 1,
                                     max(r.x1 for r in things) + 1, max(r.y1 for r in things) + 1)
+                if kind == '도표':   # 지문 상자의 윗변이 그림 아래에 남지 않게
+                    clip.y1 = min(clip.y1, bottom + 1)
                 assert clip.height > 60 and clip.width > 150, ('영역이 너무 작음', pno, clip)
                 out.append((pno, clip))
     return out
@@ -173,6 +175,16 @@ def transplant(src, pdf, regs):
     out.close()
     os.replace(pdf + '.t', pdf)
 
+
+# 해석 안의 표처럼 글자 순서가 섞여 뽑힌 곳: (뽑힌 글, 바로잡은 글)
+FIX = {
+    ('2026', '고2', '실용문'): [
+        ('3D 프린팅 소프트웨어 사용 오전 9시 – 오전 10시<br><u>방법 배우기</u><br>오전 10시 – 오전 11시자신만의 3D 작품 설계하기<br>자신이 디자인한 3D 작품 출오전 11시 – 오후 12시<br><u>력하기</u>',
+         '• 오전 9시 – 오전 10시: 3D 프린팅 소프트웨어 사용 방법 배우기<br>• 오전 10시 – 오전 11시: 자신만의 3D 작품 설계하기<br>• 오전 11시 – 오후 12시: 자신이 디자인한 3D 작품 출력하기'),
+        ('전시될 것입니다.더 많은', '전시될 것입니다.<br>더 많은'),
+        ('120달러워크숍', '120달러<br>워크숍'),
+    ],
+}
 
 CSS3 = '''
 .one{flex:1}
@@ -298,6 +310,10 @@ def page_html(path, kind, out):
     keys = ''.join(f'<span><b>{q["n"]}</b>{ans[q["n"]]["key"]}</span>' for q in qs)
     H += f'<div class="pg solpg{" long" if groups else ""}"><div class="run"><b>{kind} 정답과 해석</b><span>{title} 유형별 과제</span></div><div class="keys">{keys}</div><div class="sol">{"".join(map(entry, qs))}</div>{foot}</div>'
     css = (BASE_CSS + CSS3).replace('A/', assets + '/')
+    H = polish(H)
+    for old, new in FIX.get((year, grade, kind), []):
+        assert H.count(old) == 1, ('고칠 글을 찾지 못함', old)
+        H = H.replace(old, new)
     open(out, 'w', encoding='utf-8').write(f'<!doctype html><html lang="ko"><meta charset="utf-8"><title>{title} {kind} 과제</title><style>{css}</style><body>{H}{JS}</body></html>')
     return len(qs), regs, year, grade
 
