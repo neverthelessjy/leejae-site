@@ -19,6 +19,8 @@ Secret 문법과 서술형 원고(weekNN/src.txt) 쓰는 법. 1주차만 옛 방
 3일 과제: python hw.py week01   → weekNN/hw.txt를 읽어 hw.pdf와 hwkey.pdf를 만든다. 제목 끝에 OK가 나와야 한다. 원고 문법은 src.txt와 같고 @unit 하나가 하루다.
    @test 형식: bl 개념 빈칸, be 짧은 빈칸(2단), pick [ ] 고르기, ox / fo / wr, para 밑줄 ⓐ~ⓔ 글(정답 여러 개는 ;; 로 나눔)
 
+   실력편 과제: @week 끝에 "| 실력편"을 붙인다. @test 내신 기출 | ex 는 하루 3문항(6쪽 중 2쪽)이다. 문항 줄: "- " 발문(<u> 사용) / "n " 출처 / "p " 지문(<ⓐ|밑줄>) 또는 "w ⓐ | 문장"(여러 줄, __밑줄__) / "g " 각주( / 로 나눔) / "c " 선지(한 줄에 하나) / "k ⓐⓑⓒⓓⓔ" 판단 줄 / "> " 문장 쓰기 줄 / "= " 정답 / ": " 근거 / "% " 해석
+
 클리닉 30문항: python clinic.py week01   → weekNN/clinic.txt를 읽어 clinic.pdf와 clinickey.pdf를 만든다. 제목 끝에 OK가 나와야 한다. 원고 문법은 hw.txt와 같고 @unit은 하나만 두며, "@area 단원 | 문항 번호들"로 1~30번을 단원에 나눈다(빠지거나 겹치면 멈춘다). @test 형식 jd(O/X + 이유)도 쓴다.
 
 실력편 기출 주차: python exam.py week-adv01   → week-adv01/data.py(지문·문항·출처·정답·해석)를 읽어 exam.pdf를 만들고 검사한다. 제목 끝에 OK, "빠짐 0"이 나와야 한다. 추가 모양은 exam.css.

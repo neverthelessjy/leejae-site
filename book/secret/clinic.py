@@ -64,13 +64,13 @@ def main(week):
     nums = sorted(int(v) for _, r in area for v in r.split()); assert n == 30 and nums == list(range(1, 31)), (n, "문항 수나 @area 번호가 맞지 않음")
     rep = '<table class="rep"><tr><th>단원</th><th>문항 번호 (틀린 번호에 ○)</th><th>맞은 개수</th></tr>' + "".join(f'<tr><th>{a}</th><td class="no">{r}</td><td class="s">/ {len(r.split())}</td></tr>' for a, r in area) + "</table>"
     head = lambda h, b, z: f'<div class="head"><span class="unit">WEEK</span><span class="n">{int(W["n"]):02d}</span><h1>{h}</h1><div class="badge"><b>{b}</b><span>{z}</span></div></div>'
-    foot = f'<div class="foot"><span>Secret 문법과 서술형 · {W["n"]}주차 {W["topic"]} · 클리닉</span><b></b></div>'
+    foot = f'<div class="foot"><span>Secret 문법과 서술형{W["ed"] and " " + W["ed"]} · {W["n"]}주차 {W["topic"]} · 클리닉</span><b></b></div>'
     H = f'<section class="pg hw flow">{head("클리닉 30문항", "", W["topic"])}<div class="who"><span>이름<i></i></span><span>날짜<i></i></span><span>맞은 개수<i></i>/ 30</span></div><div class="items">{L}</div>{rep}{foot}</section>'
     K = f'<section class="pg hw key">{head("클리닉 정답과 해설", "해설", W["topic"])}<div class="two"><div></div><div></div></div><div class="pool">{nb(K)}</div>{foot}</section>'
     css = "".join((HERE / f).read_text(encoding="utf-8") for f in ("style.css", "print.css", "hw.css")).replace("url(A", f"url({A}") + CSS
     for f, name, b in (("clinic", "클리닉", H), ("clinickey", "클리닉 해설", K)):
         p = HERE / week / f"{f}.html"; o = p.with_suffix(".pdf"); o.unlink(missing_ok=True)
-        p.write_text(f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>Secret 문법과 서술형 {W["n"]}주차 {name}</title><style>{css}</style><body>{b}<script>{JS}</script></body></html>', encoding="utf-8")
+        p.write_text(f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>Secret 문법과 서술형 {W["ed"] and W["ed"] + " "}{W["n"]}주차 {name}</title><style>{css}</style><body>{b}<script>{JS}</script></body></html>', encoding="utf-8")
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             subprocess.run([browser(), "--headless=new", "--no-sandbox", "--disable-gpu", f"--user-data-dir={d}", "--virtual-time-budget=10000", "--no-pdf-header-footer", f"--print-to-pdf={o}", p.resolve().as_uri()], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         d = fitz.open(o); print(f, len(d), "쪽 |", d.metadata["title"])

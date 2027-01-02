@@ -8,12 +8,28 @@ $('.key').forEach(p=>{const pool=p.querySelector('.pool'),B=[...pool.children];p
  B.forEach(b=>{c[k].append(b);const over=()=>c[k].lastElementChild.getBoundingClientRect().bottom>q.querySelector('.two').getBoundingClientRect().bottom;
   if(over()){const mv=[b];while(mv[0].previousElementSibling&&mv[0].previousElementSibling.classList.contains('ah'))mv.unshift(mv[0].previousElementSibling);if(++k>1){const m=blank.cloneNode(true);q.after(m);q=m;c=$('.two>div',q);k=0}c[k].append(...mv);if(over())bad.push('정답 칸')}})});
 $('.pg').forEach((p,i)=>{p.querySelector('.foot b').textContent=i+1;const lim=p.getBoundingClientRect().bottom-16*mm;
- $('.sec,.sec .it,.again',p).forEach(e=>{const r=e.getBoundingClientRect();if(r.bottom>lim+1||e.scrollWidth>e.clientWidth+2)bad.push((i+1)+'쪽 '+e.className)});
+ $('.sec,.sec .it,.again,.qs,.fixs',p).forEach(e=>{const r=e.getBoundingClientRect();if(r.bottom>lim+1||e.scrollWidth>e.clientWidth+2)bad.push((i+1)+'쪽 '+e.className)});
  $('.li',p).forEach(l=>{const K=[...l.children];K.forEach((e,j)=>{if(j&&!l.classList.contains('k-be')&&e.getBoundingClientRect().top<K[j-1].getBoundingClientRect().bottom-1)bad.push((i+1)+'쪽 겹침')})})});
 document.title+=bad.length?' OVERFLOW '+bad.join(' / '):' OK'})"""
 AB = "ⓐⓑⓒⓓⓔ"
 def lab(s):
     it = iter(AB); return re.sub("<u>", lambda m: f'<span class="ab">{next(it)}</span><u>', tx(s))
+def mk(s):  # 기출 지문 표시 <ⓐ|밑줄>
+    return tx(re.sub(r"<([①-⑳ⓐ-ⓩ])\|(.+?)>", r'<span class="mk">\1</span><u>\2</u>', s))
+def exq(i, x):  # 내신 기출 한 문항: 출처·발문·지문(또는 문장)·선지·판단 줄
+    b = f'<div class="qs"><div class="qh"><span class="big">{i}</span><div><span class="sc">{x["n"]}</span><p>{x["s"]}</p></div></div>'
+    if x.get("p"): b += f'<div class="ps en">{mk(x["p"])}</div>'
+    if x.get("w"): b += '<div class="st en">' + "".join("<div><span>{}</span><span>{}</span></div>".format(*(tx(z.strip()) for z in l.split("|", 1))) for l in x["w"]) + "</div>"
+    if x.get("g"): b += '<div class="gls">* ' + " &nbsp; * ".join(x["g"].split(" / ")) + "</div>"
+    if x.get("c"): b += '<div class="ch en">' + "".join(f"<span>{'①②③④⑤'[j]} {c}</span>" for j, c in enumerate(x["c"])) + "</div>"
+    if x.get("k"): b += '<div class="rw two2">' + "".join(f'<div class="ans"><em>{c}</em><span class="ox"><b>O</b><b>X</b></span>고치기<i></i></div>' for c in x["k"]) + "</div>"
+    if x.get("f"): b += '<div class="fw">' + "".join(f'<div class="ans"><em>{r.replace("___", "").strip()}</em>기호<i class="w1"></i>문장<i></i></div><div class="ans"><i></i></div>' for r in x["f"].split("|")) + "</div>"
+    return b + "</div>"
+def exam(n, t):  # 두 쪽: 1·2번 / 3번과 고친 문장 쓰기 칸
+    I = [exq(i, x) for i, x in enumerate(t["items"], 1)]; assert len(I) == 3, "기출은 하루 3문항"
+    th = f'<div class="th"><span class="big">STEP {n}</span><p class="ask">{t["ask"]}</p></div>'
+    nb = f'<div class="nb fixs"><h3>고친 문장 쓰기 <small>{"1·2번" if t["items"][2].get("f") else "1~3번"}에서 틀린 부분이 든 문장을 골라, 바르게 고쳐 통째로 쓴다.</small></h3><div></div></div>'
+    return [f'<div class="sec grow exs">{th}{I[0]}{I[1]}</div>', f'<div class="sec grow exs">{I[2]}{nb}</div>']
 def sec(n, t):
     y = t["type"]; I = t["items"]; L = ""
     for i, x in enumerate(I, 1):
@@ -41,8 +57,8 @@ def key(n, t):
         return o + '<div class="a"><span></span><div>' + " · ".join(f'<span class="acc">{i}</span> {z.strip()}' for i, z in enumerate(X, 1)) + "</div></div>"
     for i, x in enumerate(I, 1):
         a = x["a"].replace(";;", "<br>"); en = y == "wr"
-        why = re.sub(" (?=[ⓑⓒⓓⓔ])", "<br>", x["why"])
-        o += f'<div class="a{" pa" if y == "para" else ""}"><span class="num">{"" if len(I) == 1 else i}</span><div><span class="{"en" if en else ""}"{"" if en else " style=font-weight:700"}>{a}</span><br>{why}{f"<p>{x["tr"]}</p>" if x.get("tr") else ""}</div></div>'
+        why = re.sub(" (?=[ⓑⓒⓓⓔ])" if y != "ex" else " (?=[①-⑤ⓐ-ⓕ] )", "<br>", tx(x["why"])) + (f'<span class="s0">{x["n"]}</span>' if y == "ex" else "")
+        o += f'<div class="a{" pa" if y in ("para", "ex") else ""}"><span class="num">{"" if len(I) == 1 else i}</span><div><span class="{"en" if en else ""}"{"" if en else " style=font-weight:700"}>{a}</span><br>{why}{f"<p>{x["tr"]}</p>" if x.get("tr") else ""}</div></div>'
     return o
 def verify(U):
     W = lambda s: Counter(re.findall(r"[a-z0-9’'-]+", re.sub(r"\(.*?\)", "", s).replace("__", "").replace("**", "").lower()))
@@ -51,6 +67,7 @@ def verify(U):
             for i, x in enumerate(t["items"], 1):
                 w = f'DAY{d} {t["kind"]} {i}'; assert x.get("a"), w; y = t["type"]
                 if y == "pick": assert x["a"] in [z.strip() for z in re.search(r"\[(.+?)\]", x["s"])[1].split("/")], w
+                if y == "ex": assert all(x.get(z) for z in ("n", "why", "tr")) and (x.get("p") or x.get("w")), w
                 if y in ("ox", "fo", "para"):
                     for b in [z.strip() for z in re.findall(r"([^✕◯ⓐ-ⓔ;→]+?) → ", x["a"])]:
                         assert (f"__{b}__" if y != "fo" else f" {b} ") in f' {re.sub("[.,?]", " ", x["s"])} ', (w, b)
@@ -60,11 +77,12 @@ def verify(U):
 def main(week):
     W, U = load(week, "hw.txt"); verify(U)
     head = lambda d, u, a: f'<div class="head"><span class="unit">DAY</span><span class="n">{d:02d}</span><h1>{u["title"]}</h1><div class="badge"><b>{a}</b><span>{u["topic"]}</span></div></div>'
-    page = lambda b, c: f'<section class="pg hw {c}">{b}<div class="foot"><span>Secret 문법과 서술형 · {W["n"]}주차 {W["topic"]} · 3일 과제</span><b></b></div></section>'
+    page = lambda b, c: f'<section class="pg hw {c}">{b}<div class="foot"><span>Secret 문법과 서술형{W["ed"] and " " + W["ed"]} · {W["n"]}주차 {W["topic"]} · 3일 과제</span><b></b></div></section>'
     H = K = ""
     for d, u in enumerate(U, 1):
         P = []
         for n, t in enumerate(u["tests"], 1):
+            if t["type"] == "ex": P += [[t["kind"], h] for h in exam(n, t)]; continue
             s = sec(n, t); join = P and (t["type"] == "pick" or u["tests"][n - 2]["type"] == "para")
             if join: P[-1][1] += s
             else: P.append([t["kind"], s])
@@ -74,10 +92,10 @@ def main(week):
             H += page(head(d, u, "과제") + who + s + again, "")
         K += f'<div class="ah day">DAY {d:02d} <span>{u["title"]}</span></div>' + nb("".join(key(n, t) for n, t in enumerate(u["tests"], 1)))
     K = page(f'<div class="head"><span class="unit">WEEK</span><span class="n">{int(W["n"]):02d}</span><h1>3일 과제 정답과 해설</h1><div class="badge"><b>해설</b><span>{W["topic"]}</span></div></div><div class="two"><div></div><div></div></div><div class="pool">{K}</div>', "key")
-    css = "".join((HERE / f).read_text(encoding="utf-8") for f in ("style.css", "print.css", "hw.css")).replace("url(A", f"url({A}")
+    css = "".join((HERE / f).read_text(encoding="utf-8") for f in ("style.css", "exam.css", "print.css", "hw.css")).replace("url(A", f"url({A}") + (".key .a{font-size:8.1pt;line-height:1.48;margin-bottom:1.7mm}.key .ah{margin-bottom:1.8mm}" if W["ed"] else "")
     def pdf(x):
         f, name, b = x; p = HERE / week / f"{f}.html"
-        p.write_text(f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>Secret 문법과 서술형 {W["n"]}주차 {name}</title><style>{css}</style><body>{b}<script>{JS}</script></body></html>', encoding="utf-8")
+        p.write_text(f'<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>Secret 문법과 서술형 {W["ed"] and W["ed"] + " "}{W["n"]}주차 {name}</title><style>{css}</style><body>{b}<script>{JS}</script></body></html>', encoding="utf-8")
         subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(HERE / "../../promo/render.ps1"), str(p), "pdf"], check=True, stdout=subprocess.DEVNULL)
         d = fitz.open(p.with_suffix(".pdf")); return f, len(d), "쪽 |", d.metadata["title"]
     with ThreadPoolExecutor(2) as ex:

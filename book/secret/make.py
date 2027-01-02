@@ -30,8 +30,8 @@ def load(week, name="src.txt"):
                 if m: it["gl"] = m[1]; it["s"] = it["s"][:m.start()]
                 m = re.search(r"\s*\{([^{}|]*(?:응용|모의|수능|교과서|EBS))\}$", it["s"])
                 if m: it["src"] = m[1]; it["s"] = it["s"][:m.start()]
-            elif t["type"] == "rd" and c in "cw": it.setdefault(c, []).append(r)
-            elif t["type"] == "rd" and c in "pgnksv": it[c if c != "s" else "sm"] = r
+            elif t["type"] in ("rd", "ex") and c in "cw": it.setdefault(c, []).append(r)
+            elif t["type"] in ("rd", "ex") and c in "pgnksv": it[c if c != "s" else "sm"] = r
             elif c in "w>=:%": it[{"w": "w", ">": "f", "=": "a", ":": "why", "%": "tr"}[c]] = r
             else: raise SystemExit("모르는 줄 " + ln)
         else: p["body"].append((c, r) if c in "^|~." else ("d", ln.strip()))
