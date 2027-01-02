@@ -125,13 +125,15 @@ def polish(h):
     h = re.sub(r'(?<=[가-힣)])\s*(\*{2,3})\s*(?=[A-Za-z])', r' \1', h)     # 각주 사이 띄어쓰기
     h = re.sub(r'(?<=[다요]\.)\s*→', '<br>→', h)                          # 요약문 해석은 새 줄에서
     h = re.sub(r'(?:(?<=[가-힣])|(?<=[가-힣][.?!]))([②-⑤]) ', r'<br>\1 ', h)   # 해설 속 선지 풀이는 한 줄에 하나씩
+    h = re.sub(r'(?<=다\.)① (?=[가-힣])', '<br>① ', h)
+    h = re.sub(r'(?<=[다요]\.)(?=\([B-D]\) |진심을 담아)', '<br>', h)           # 붙어 있는 다음 문단·맺음말
     h = re.sub(r'_{3,}(?:\s+_{3,})+', lambda m: re.sub(r'\s', '', m[0]), h)   # 둘로 끊긴 빈칸
     return re.sub(r'_{20,}', lambda m: '<wbr>'.join(re.findall('_{1,4}', m[0])), h)   # 긴 빈칸 앞줄이 벌어지지 않게
 
 
-L = lines(pymupdf.open(SRC))
-if os.environ.get('ONLY'):   # 합본에는 다음 유형의 제목과 저작권 안내문이 문항 뒤에 섞여 있다
-    heads = {h.strip().replace(' ', '') for h in os.path.splitext(os.path.basename(SRC))[0].split('모음집', 1)[1].lstrip(' _0123456789').split(',')}
+def declutter(L, src):
+    """합본에는 다음 유형의 제목과 저작권 안내문이 문항 뒤에 섞여 있다."""
+    heads = {h.strip().replace(' ', '') for h in os.path.splitext(os.path.basename(src))[0].split('모음집', 1)[1].lstrip(' _0123456789').split(',')}
     kept, legal = [], False
     for t in L:
         p = re.sub(r'<[^>]+>|[\x01-\x04]', '', t).strip()
@@ -140,7 +142,12 @@ if os.environ.get('ONLY'):   # 합본에는 다음 유형의 제목과 저작권
             kept.append(t)
         if legal and '금지하' in p + (kept[-1] if kept else '') or legal and p.endswith('있습니다.'):
             legal = not p.endswith('있습니다.')
-    L = kept
+    return kept
+
+
+L = lines(pymupdf.open(SRC))
+if os.environ.get('ONLY'):
+    L = declutter(L, SRC)
 SRC_RE = re.compile(r'^(20\d\d)_(\d+)월_(고\d)_(.+)_(\d+(?:[-~]\d+)?)$')
 Q_RE = re.compile(r'^\s*(\d+)\.\s*(.+?)\s*\d+\)\s*(\[\d\s*점\])?$')
 TITLE_RE = re.compile(r'^20\d\d년 고\d|유형별 모음집|^정답$')

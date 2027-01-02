@@ -25,7 +25,7 @@ def segments(path, num):
     title = r'(?m)^.*(?:20\d\d년 고\d|유형별 모음집).*$|^\s*정답\s*$'
     qs, keys, body = [], [], ''
     for i in range(1, len(parts), 2):
-        if parts[i].rsplit('_', 1)[1] == num:
+        if parts[i].rsplit('_', 1)[1] in num.split(','):
             qs.append(int(re.search(r'(?m)^\s*(\d+)\.', parts[i + 1])[1]))
             body += parts[i] + re.sub(title, '', parts[i + 1])
     chunks = re.split(r'(?m)^\s*(\d+)\)\s*([①-⑤])\s*$', re.sub(title, '', answers))

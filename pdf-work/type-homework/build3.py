@@ -16,6 +16,7 @@ lines, plain, squeeze, para, flat, polish = (core[k] for k in ('lines', 'plain',
 BASE_CSS = B[B.index("CSS = '''") + 9:B.index("'''.replace('A/'")]
 exec(B[B.index('def voc(v):'):B.index('CSS_B = """')], core)
 voc = core['voc']
+declutter = core['declutter']
 chk = {'pymupdf': pymupdf, 'collections': collections, 're': re}
 BT = read('batch.py')
 exec(BT[BT.index('def check('):BT.index('files = [f for f')], chk)
@@ -30,8 +31,41 @@ LEAD_RE = re.compile(r'다음 글을 읽고')
 BULLET = re.compile(r'^\s*[•·◾◈◆※□■▪○◦●\-▶★☆✓]')
 
 
+ONLY = [x for x in os.environ.get('ONLY', '').split(',') if x]   # 합본에서 뽑을 원래 문항 번호(25 또는 27,28)
+
+
+def pick(L):
+    """합본에서 ONLY 문항의 문제와 해설 줄만 남기고 1번부터 다시 매긴다."""
+    first_a = next(i for i, t in enumerate(L) if A_RE.match(plain(t)))
+    out, new, keep = [], {}, False
+    for t in L[:first_a]:
+        p = plain(t).strip()
+        if TITLE_RE.search(p):
+            continue
+        if m := SRC_RE.match(p):
+            keep = m[5] in ONLY
+            fresh = keep
+        elif keep and fresh and (m := re.match(r'^\s*(\d+)\.', p)):
+            new[m[1]] = str(len(new) + 1)
+            t, fresh = re.sub(r'^((?:<[^>]+>|[\x01-\x04\s])*)(?:<i>)?\d+(?:</i>)?\.?(?:</i>)?\.?', rf'\g<1>{new[m[1]]}.', t, count=1), False
+        if keep:
+            out.append(t)
+    keep = False
+    for t in L[first_a:]:
+        if m := A_RE.match(plain(t)):
+            if keep := m[1] in new:
+                out.append(f'{new[m[1]]}) {m[2]}')
+        elif keep:
+            out.append(t)
+    return out
+
+
 def parse(path, kind):
     L = lines(pymupdf.open(path))
+    if any('본 자료는' in t for t in L) or ONLY:
+        L = declutter(L, path)
+    if ONLY:
+        L = pick(L)
     first_a = next(i for i, t in enumerate(L) if A_RE.match(plain(t)))
     last_q = next((i for i, t in enumerate(L[:first_a]) if re.match(r'^20\d\d년 고\d', plain(t).strip())), first_a)
     qs, groups, q, mode, g = [], [], None, None, None
@@ -50,6 +84,8 @@ def parse(path, kind):
                 g['body'] += '\x04*' + t.replace('\x01', '') + '\x04'
             elif re.fullmatch(r'\([A-E]\)', p):
                 g['body'] += '\x04' + p + '\x04'
+            elif m := re.match(r'^(.*[.”’])\s+(\*+\s*[A-Za-z]+:\s*[가-힣].*)$', t, re.S):   # 지문 끝줄에 붙은 각주
+                g['body'] += m[1] + '\x04*' + m[2].replace('\x01', '') + '\x04'
             elif p:
                 g['body'] += t
         elif q is None:
@@ -120,11 +156,13 @@ def regions(path, kind):
                 for b in page.get_text('dict')['blocks'] for l in b.get('lines', [])]
         rows = [(r, t) for r, t in rows if t and 80 < r.y0 < 780]
         draws = [d['rect'] for d in page.get_drawings()]
-        imgs = [pymupdf.Rect(i['bbox']) for i in page.get_image_info()]
+        imgs = [r for r in (pymupdf.Rect(i['bbox']) for i in page.get_image_info()) if r.y0 < 770]   # 꼬리말 로고 제외
         for right in (False, True):
             col = sorted(((r, t) for r, t in rows if (r.x0 > mid) == right), key=lambda x: x[0].y0)
             tags = [r for r, t in col if SRC_RE.match(t)]
             for i, tag in enumerate(tags):
+                if ONLY and next(SRC_RE.match(t)[5] for q, t in col if q == tag) not in ONLY:
+                    continue
                 end = tags[i + 1].y0 - 2 if i + 1 < len(tags) else 782
                 inside = [(r, t) for r, t in col if tag.y1 - 1 < r.y0 < end]
                 top = next(r.y1 for r, t in inside if '것은' in t) + 1
@@ -178,6 +216,22 @@ def transplant(src, pdf, regs):
 
 # 해석 안의 표처럼 글자 순서가 섞여 뽑힌 곳: (뽑힌 글, 바로잡은 글)
 FIX = {
+    ('2026', '고1', '실용문'): [
+        ('주차 공간구매 세부', '주차 공간<br>구매 세부'),
+        ('<u>시간활동</u><br><u>오전 9시 - 오후 12시코딩 기초</u><br><u>오후 1시 - 오후 4시게임 디자인</u>', '(시간 / 활동)<br>• 오전 9시 - 오후 12시: 코딩 기초<br>• 오후 1시 - 오후 4시: 게임 디자인'),
+    ],
+    ('2026', '고3', '실용문'): [
+        ('<u>연령종이 크기그림 재료</u><br>6~9세A3크레용<br>10~13세A2색연필<br>14~17세A2컬러 마커', '(연령 / 종이 크기 / 그림 재료)<br>• 6~9세 / A3 / 크레용<br>• 10~13세 / A2 / 색연필<br>• 14~17세 / A2 / 컬러 마커'),
+        ('활동레이저 태그', '• 활동: 레이저 태그'),
+        ('영화오후 7시', '• 영화: 오후 7시'),
+        ('드론 쇼오후 9시', '• 드론 쇼: 오후 9시'),
+        ('<u>수상 학급 수부상(학급 당)</u><br>1등상1개 학급200달러어치의 간식<br>2등상1개 학급150달러어치의 간식<br>3등상2개 학급100달러어치의 간식', '(수상 학급 수 / 부상(학급 당))<br>• 1등상: 1개 학급 / 200달러어치의 간식<br>• 2등상: 1개 학급 / 150달러어치의 간식<br>• 3등상: 2개 학급 / 100달러어치의 간식'),
+        ('수업 시간표내용<br><u>1주 차호흡하고 발성하는 방법</u><br><u>2주 차대본 분석</u><br>3주 차애니메이션 더빙<br>4주 차영화 더빙', '(수업 시간표 / 내용)<br>• 1주 차: 호흡하고 발성하는 방법<br>• 2주 차: 대본 분석<br>• 3주 차: 애니메이션 더빙<br>• 4주 차: 영화 더빙'),
+        ('집합 장소- 일정:', '집합 장소<br>- 일정:'),
+        ('오전 10시- 집합', '오전 10시<br>- 집합'),
+        ('북쪽 입구■ 프로그램 세부 내용- 제동', '북쪽 입구<br>■ 프로그램 세부 내용<br>- 제동'),
+        ('<u>세부 사항</u><br><u>숫자 암기하기무작위 숫자들을 정확한 순서로</u><br>단어 암기하기무작위 단어들을 정확한 순서로<br>이름 암기하기얼굴 이미지와', '(세부 사항)<br>• 숫자 암기하기: 무작위 숫자들을 정확한 순서로<br>• 단어 암기하기: 무작위 단어들을 정확한 순서로<br>• 이름 암기하기: 얼굴 이미지와'),
+    ],
     ('2022', '고3', '실용문'): [
         ('특별 공연티켓', '특별 공연<br>티켓'),
         ('구입 가능다른 관심', '구입 가능<br>다른 관심'),
@@ -351,8 +405,8 @@ if __name__ == '__main__':
     WORK = os.path.join(tempfile.gettempdir(), 'type-homework')
     os.makedirs(WORK, exist_ok=True)
     count = collections.Counter()
-    for f in sorted(glob.glob(os.path.join(SRC, '*.pdf'))):
-        kind = re.sub(r'^.*모음집 \d[_ ]*', '', os.path.splitext(os.path.basename(f))[0]).strip(' ,')
+    for f in [SRC] if ONLY else sorted(glob.glob(os.path.join(SRC, '*.pdf'))):   # ONLY 를 주면 합본 파일 하나, 결과는 WORK 에만
+        kind = os.environ.get('KIND') or re.sub(r'^.*모음집 \d[_ ]*', '', os.path.splitext(os.path.basename(f))[0]).strip(' ,')
         if kind not in KINDS:
             continue
         b = os.path.basename(f)
@@ -369,6 +423,9 @@ if __name__ == '__main__':
                 transplant(f, out + '.pdf', regs)
         except Exception as e:
             print('실패', tag, repr(e)[:400])
+            continue
+        if ONLY:
+            print(tag, n, '문항')
             continue
         bad = check(f, out + '.pdf', kind)
         print(tag, n, '문항', len(pymupdf.open(out + '.pdf')), '쪽', ('확인 필요 ' + str(bad)) if bad else '')
