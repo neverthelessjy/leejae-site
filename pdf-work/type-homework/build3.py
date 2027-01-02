@@ -140,7 +140,7 @@ def regions(path, kind):
                 clip = pymupdf.Rect(min(r.x0 for r in things) - 1, min(r.y0 for r in things) - 1,
                                     max(r.x1 for r in things) + 1, max(r.y1 for r in things) + 1)
                 if kind == '도표':   # 지문 상자의 윗변이 그림 아래에 남지 않게
-                    clip.y1 = min(clip.y1, bottom + 1)
+                    clip.y1 = min(clip.y1, bottom)
                 assert clip.height > 60 and clip.width > 150, ('영역이 너무 작음', pno, clip)
                 out.append((pno, clip))
     return out
@@ -178,10 +178,32 @@ def transplant(src, pdf, regs):
 
 # 해석 안의 표처럼 글자 순서가 섞여 뽑힌 곳: (뽑힌 글, 바로잡은 글)
 FIX = {
+    ('2022', '고3', '실용문'): [
+        ('특별 공연티켓', '특별 공연<br>티켓'),
+        ('구입 가능다른 관심', '구입 가능<br>다른 관심'),
+        ('무료 얼굴 페인팅음악회에', '무료 얼굴 페인팅<br>음악회에'),
+        ('8월 12일,8월 13일,8월 14일,금요일토요일일요일<br><i>The</i> <i>Midnight</i><br>오후 8시오후 2시<br><u><i>Salesmen</i></u><br><i>Shrink</i> <i>to</i> <i>Fit</i>오후 8시오후 2시<i>Casting</i> <i>the</i><br>오후 2시오후 8시<u><i>Villain</i> <i>Aside</i></u><br>', '• <i>The Midnight Salesmen</i>: 8월 12일(금요일) 오후 8시, 8월 13일(토요일) 오후 2시<br>• <i>Shrink to Fit</i>: 8월 13일(토요일) 오후 8시, 8월 14일(일요일) 오후 2시<br>• <i>Casting the Villain Aside</i>: 8월 12일(금요일) 오후 2시, 8월 14일(일요일) 오후 8시<br>'),
+        ('학생 센터참가 방법', '학생 센터<br>참가 방법'),
+        ('10:30여러분의', '10:30<br>여러분의'),
+        ('실내 수영장추가정보', '실내 수영장<br>추가정보'),
+    ],
+    ('2025', '고1', '실용문'): [
+        ('일러스트레이션상품1등상 수상자 수: 1상품 (수상자당): 50달러 기프트 카드2등상 수상자 수: 2상품 (수상자당): 30달러 기프트 카드3등상 수상자 수: 3상품 (수상자당): 10달러 기프트 카드', '일러스트레이션<br>상품<br>1등상 수상자 수: 1<br>상품 (수상자당): 50달러 기프트 카드<br>2등상 수상자 수: 2<br>상품 (수상자당): 30달러 기프트 카드<br>3등상 수상자 수: 3<br>상품 (수상자당): 10달러 기프트 카드'),
+    ],
+    ('2025', '고2', '실용문'): [
+        ('오후 4시장소:', '오후 4시<br>장소:'),
+        ('제작 스튜디오장면', '제작 스튜디오<br>장면'),
+        ('식사하기보수:', '식사하기<br>보수:'),
+        ('Forest에서등록:', 'Forest에서<br>등록:'),
+        ('<u>부문상금</u><br><u>도시의 경관800달러</u><br><u>Manuha의 자연700달러</u><br><u>Manuha에서의 생활과 사람들700달러</u>', '• 도시의 경관: 800달러<br>• Manuha의 자연: 700달러<br>• Manuha에서의 생활과 사람들: 700달러'),
+        ('2학년까지만언제:', '2학년까지만<br>언제:'),
+        ('11월 8일일정', '11월 8일<br>일정'),
+        ('주행 연습강사:', '주행 연습<br>강사:'),
+        ('교사들등록', '교사들<br>등록'),
+    ],
     ('2026', '고2', '실용문'): [
         ('3D 프린팅 소프트웨어 사용 오전 9시 – 오전 10시<br><u>방법 배우기</u><br>오전 10시 – 오전 11시자신만의 3D 작품 설계하기<br>자신이 디자인한 3D 작품 출오전 11시 – 오후 12시<br><u>력하기</u>',
          '• 오전 9시 – 오전 10시: 3D 프린팅 소프트웨어 사용 방법 배우기<br>• 오전 10시 – 오전 11시: 자신만의 3D 작품 설계하기<br>• 오전 11시 – 오후 12시: 자신이 디자인한 3D 작품 출력하기'),
-        ('전시될 것입니다.더 많은', '전시될 것입니다.<br>더 많은'),
         ('120달러워크숍', '120달러<br>워크숍'),
     ],
 }
@@ -311,6 +333,11 @@ def page_html(path, kind, out):
     H += f'<div class="pg solpg{" long" if groups else ""}"><div class="run"><b>{kind} 정답과 해석</b><span>{title} 유형별 과제</span></div><div class="keys">{keys}</div><div class="sol">{"".join(map(entry, qs))}</div>{foot}</div>'
     css = (BASE_CSS + CSS3).replace('A/', assets + '/')
     H = polish(H)
+    if kind == '장문독해':   # 해설의 41. 42. 번호는 새 줄에서
+        H = re.sub(r'(?<=[가-힣.])(?=4[1-5]\. )', '<br>', H)
+    if kind == '실용문':   # 해석에서 줄 끝이 사라져 붙은 목록과 문장
+        H = re.sub(r'(?<=[^\s>])([•·※]) ', r'<br>\1 ', H)
+        H = re.sub(r'(?<=[다요]\.)(?=[가-힣])', '<br>', H)
     for old, new in FIX.get((year, grade, kind), []):
         assert H.count(old) == 1, ('고칠 글을 찾지 못함', old)
         H = H.replace(old, new)
