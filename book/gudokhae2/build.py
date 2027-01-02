@@ -1,4 +1,5 @@
 # 구독해 Lv.2 강별 교재. python build.py week01 → week01/book.html → promo/render.ps1 book/gudokhae2/week01/book.html pdf → python check.py week01
+# 정답을 직접 푼 강(2강부터)은 '검수 필요' 표시가 붙는다. 검수가 끝나면 build.py week02 final로 뺀다.
 # 지문·선지·해석은 드라이브 원본 PDF에서 바로 뽑고, 직접 쓴 글은 weekNN/data.py에 둔다(저장소에 올리지 않음).
 import sys,os,re,importlib.util
 import pymupdf as fz
@@ -8,11 +9,17 @@ C='①②③④⑤'
 def load(wk):
     s=importlib.util.spec_from_file_location('data',f'{H}/{wk}/data.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
 def cl(t):   # 줄바꿈 잇기: 원본은 낱말 사이에서 끊긴 줄 끝에만 빈칸이 있다
-    t=t.replace('\u200c','').replace('\n','').replace('\xa0',' ');t=re.sub(r'\s+',' ',t).strip()
+    t=re.sub('[\x00-\x08\u200c]','',t).replace('\n','').replace('\xa0',' ');t=re.sub(r'\s+',' ',t).strip()
     t=re.sub(r"(?<=\w)'(?=\w)",'’',t);return re.sub(r' ?[―—] ?',' — ',t) if re.search('[a-z]{3}',t) and not re.search('[가-힣]',t) else t
 def opts(t): return [cl(x) for x in re.split('[①-⑤]',t)[1:]]
 def tests(d,D):
     out=[]
+    if hasattr(D,'TYP'):   # 출처 표시가 없는 원본(2강): 발문으로 나누고 선지는 한 줄에 하나
+        for n in D.TESTS:
+            for b in d[n-1].get_text().split(f'다음 글의 {RO(D.TYP)} 가장 적절한 것은?')[1:]:
+                i=b.index('①');p,_,note=b[:i].partition('\n*');no=len(out)+1
+                out.append(dict(src='고난도' if no in D.HARD else '',typ=D.TYP,p=cl(p),note='*'+cl(note) if note else '',op=[cl(x) for x in re.findall(r'[①-⑤](.*)',b[i:])]))
+        return out
     for n in D.TESTS:
         t=d[n-1].get_text()
         for y,m,num,typ,body in re.findall(r'(20\d\d)_(\d+)월_고2_\S+_(\d+)\n\d\. 다음 글의 (요지|주제)로 가장 적절한 것은\?\d\)\n(.*?)(?=20\d\d_\d+월_고2|\Z)',t,re.S):
@@ -22,12 +29,19 @@ def tests(d,D):
             out.append(dict(src=f'{y}년 {m}월 고2 학평 {num}번',typ=typ,p=cl(p),note=note,op=opts(body[i:])))
     return out
 def keys(d,D):
+    if not hasattr(D,'KEYS'): return [(k['ans'],k['ko']) for k in D.KEY]   # 원본에 정답이 없으면 원고에서
     out=[]
     for n in D.KEYS: out+=[(a,cl(k)) for a,k in re.findall(r'^\d\) ([①-⑤])\n\[해석\] (.*?)(?=\[어휘|^\d\) [①-⑤]|\Z)',d[n-1].get_text(),re.S|re.M)]
     return out
+NOTE={}
+def it(t,D):   # 원본의 기울임
+    for w in getattr(D,'ITAL',['hyperbolic discounting']): t=t.replace(w,f'<em>{w}</em>' if hasattr(D,'ITAL') else f'<i>{w}</i>')
+    return t
+RO=lambda w:w+('으로' if (ord(w[-1])-44032)%28 not in(0,8) else '로')
 def ex(d,n,start,end,m=0):   # 가이드 쪽 지문·선지
     t=d[n-1].get_text();t=t[max(0,t.find('기출문제')):] if m<0 else t;i=[x.end() for x in re.finditer(re.escape(start),t)][max(m,0)];t=t[i:];j=t.index('①');o=t[j:]
-    return cl(t[:j]),opts(o[:re.search(end,o).start()])
+    a,_,note=t[:j].partition('\n*');NOTE[cl(a)]='*'+cl(note) if note else ''
+    return cl(a),opts(o[:re.search(end,o).start()])
 CSS='''@page{size:210mm 297mm;margin:17.2mm}*{box-sizing:border-box}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:K,P,N,sans-serif;color:#1d2028;word-break:keep-all;font-size:10pt;line-height:1.7}
 .p{break-before:page;height:262mm;display:flex;flex-direction:column}.p.first{break-before:auto}.s{font-family:E,N,serif}.n{color:#2b3f8f}
@@ -53,6 +67,8 @@ def face():
     f="@font-face{font-family:K;src:url('../../../promo/assets/fonts/NotoSansKR-400.ttf');unicode-range:U+2460-2473}"+''.join(f"@font-face{{font-family:N;font-weight:{w};src:url('../../../promo/assets/fonts/NotoSansKR-{w}.ttf')}}" for w in (400,700))
     f+=''.join(f"@font-face{{font-family:P;font-weight:{w};src:url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-{n}.woff2')}}" for w,n in ((400,'Regular'),(700,'Bold'),(800,'ExtraBold')))
     return f+''.join(f"@font-face{{font-family:E;font-weight:{w};src:url('https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/files/source-serif-4-latin-{w}-normal.woff2')}}" for w in (400,600,700))
+CHK="<span class=pill style='align-self:center'>검수 필요</span>"
+EM="@font-face{font-family:E;font-weight:400;font-style:italic;src:url('https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/files/source-serif-4-latin-400-italic.woff2')}"
 def op(o):
     e=not re.search('[가-힣]',o[0]);return f"<div class='op{' e' if e else ''}'>"+''.join(f'<div><i>{C[i]}</i><span>{x}</span></div>' for i,x in enumerate(o))+'</div>'
 def an(no,a,ko,why,trap,o,chk=''):
@@ -69,7 +85,7 @@ def content(wk):
         b=ex(d,q['page'],'가장 적절한 것은?',r'요지나 주장은|자주 출제되는 오답',-1)
         t=d[q['page']-1].get_text();ko=cl(re.search(r'\n해석\n(.*?)\n(?:해설|정답)\n',t,re.S)[1]);P.append((a,b,ko))
     return D,T,K,G,P
-def build(wk):
+def build(wk,final=False):
     D,T,K,G,P=content(wk);h=[];ng=len(G)+2*len(P);g=0
     toc=''.join(f"<tr><td class='s n' style='width:66pt;font-weight:700;padding:6pt 0'>{a}</td><td><b>{b}</b><span style='color:#5b6070'>{' — '+c if c else ''}</span></td></tr>" for a,b,c in D.TOC)
     h.append(f"<div class='p first'><div style='margin-top:58mm;width:38pt;height:4pt;background:#2b3f8f'></div><div style='font:700 13pt/1 P;margin-top:16pt' class=n>구독해 Lv.2 · {D.NO}강</div><div style='font:700 45pt/1.13 E;letter-spacing:-.01em;margin-top:14pt'>Logical<br>Thinking <span class=n>3.0</span></div><div style='font-size:13.5pt;margin-top:14pt;color:#3a3f4c'>{D.RANGE}</div><div style='margin-top:auto;margin-bottom:22mm;border-top:.9pt solid #1d2028;padding-top:11pt'><div class=lab style='color:#5b6070'>TABLE OF CONTENTS</div><table style='margin-top:4pt;font-size:10.8pt'>{toc}</table></div></div>")
@@ -77,7 +93,7 @@ def build(wk):
     head=lambda n,t:f"<div class=hd><span class=no>{n}</span><h2>{t}</h2><span class=r>{D.NAME} 가이드 {n} / {ng}</span></div>"
     for q,(p,o) in zip(D.GUIDES,G):
         g+=1;w=q['warm']
-        h.append(f"<div class=p>{head(g,q['title'])}<div class=lead>{q['lead']}</div><table class=kt>"+''.join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>" for a,b,c in q['rows'])+f"</table><div class=tip><b>{q.get('tl','오답 주의')}</b>{q['tip']}</div><div class=wu><span class=lab>WARM UP</span> &nbsp;<b>{w[0]}</b><div class=s>"+'<br>'.join(f"<span style='font-family:N'>{C[i]}</span> {x}" for i,x in enumerate(w[1]))+(''.join(f"{'<br>' if i==0 else ' &emsp;&emsp; '}<span class=ck></span>{x}" for i,x in enumerate(w[2])))+f"</div></div><div class=ask>{q['ask']}</div><div class='tx mid'>{p}</div>{op(o)}<div style='margin-top:auto'>"+''.join(f"<div class=q><b>Q{i+1}</b><div>{x}{'' if '<u>' in x else '<div class=wl></div>'}</div></div>" for i,x in enumerate(q['qs']))+"</div></div>")
+        h.append(f"<div class=p>{head(g,q['title'])}<div class=lead>{q['lead']}</div><table class=kt>"+''.join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>" for a,b,c in q['rows'])+f"</table><div class=tip><b>{q.get('tl','오답 주의')}</b>{q['tip']}</div><div class=wu><span class=lab>WARM UP</span> &nbsp;<b>{w[0]}</b><div class=s>{q['wp']+'<br>' if 'wp' in q else ''}"+'<br>'.join(f"<span style='font-family:N'>{C[i]}</span> {x}" for i,x in enumerate(w[1]))+(''.join(f"{'<br>' if i==0 else ' &emsp;&emsp; '}<span class=ck></span>{x}" for i,x in enumerate(w[2])))+f"</div></div><div class=ask>{q['ask']}</div><div class='tx mid'>{it(p,D)}</div>{f'<div class=fn>{NOTE[p]}</div>' if NOTE[p] else ''}{op([it(x,D) for x in o])}<div style='margin-top:auto'>"+''.join(f"<div class=q><b>Q{i+1}</b><div>{x}{'' if '<u>' in x else '<div class=wl></div>'}</div></div>" for i,x in enumerate(q['qs']))+"</div></div>")
     for i,(q,((a,ao),(b,bo),ko)) in enumerate(zip(D.PATTERNS,P)):
         g+=1
         for u in q['ul']: assert u in a,u;a=a.replace(u,f"<span style='text-decoration:underline;text-decoration-color:#2b3f8f;text-underline-offset:3pt'>{u}</span>")
@@ -87,11 +103,11 @@ def build(wk):
         h.append(f"<div class=p>{head(g,f'기출 example · 패턴 {i+1}')}<div style='display:flex;align-items:baseline'><div class=ask>{q['exask']}</div><span style='margin-left:auto;font-size:9pt;color:#5b6070'>{q['src']}</span></div><div class='tx big'>{b}</div>{op(bo)}<div class=pt><div class=lab>유형해결 POINT</div>{q['point']}</div><hr style='margin-top:auto'><div class=lab>해석</div><div class=ko>{q['ko']}</div><div><span class=lab>정답</span> &nbsp;<span class=chip>{q['ans']}</span></div></div>")
     for i,(t,k) in enumerate(zip(T,D.KEY)):
         v=''.join(f"<span><b>{a}</b> {b}</span> " for a,b in (x.split('=') for x in k['voc'].split(';')))
-        p=t['p'].replace('hyperbolic discounting','<i>hyperbolic discounting</i>')
-        h.append(f"<div class=p><div class=hd><span class=no>{i+1:02d}</span><span class=pill>{t['typ']}</span><span class=r>{t['src']}</span></div><div class=ask>다음 글의 {t['typ']}로 가장 적절한 것은?</div><div class='tx big'>{p}</div>{f'<div class=fn>'+t['note'].replace(' **',' &nbsp;**')+'</div>' if t['note'] else ''}{op(t['op'])}<div class=memo><div class=lab>MEMO</div><div class='ln f'></div><div class=ln></div><div class=ln></div></div><div class=voc><div class=lab>WORDS &amp; EXPRESSIONS</div>{v}</div></div>")
+        p=it(t['p'],D)
+        h.append(f"<div class=p><div class=hd><span class=no>{i+1:02d}</span><span class=pill>{t['typ']}</span><span class=r>{t['src']}</span></div><div class=ask>다음 글의 {RO(t['typ'])} 가장 적절한 것은?</div><div class='tx big'>{p}</div>{f'<div class=fn>'+t['note'].replace(' **',' &nbsp;**')+'</div>' if t['note'] else ''}{op(t['op'])}<div class=memo><div class=lab>MEMO</div><div class='ln f'></div><div class=ln></div><div class=ln></div></div><div class=voc><div class=lab>WORDS &amp; EXPRESSIONS</div>{v}</div></div>")
     ak=''.join(f"<div>{i+1:02d}<i>{a}</i></div>" for i,(a,_) in enumerate(K))
-    h.append(f"<div style='break-before:page'><div class=hd style='border-bottom-width:1pt'><h2 style='font-size:22pt'>정답과 해석</h2><span class='r s n' style='font-weight:600;font-size:11.5pt'>Answer Key</span></div><div class=ak>{ak}</div>"+''.join(an(f'{i+1:02d}',a,ko,k['why'],k['trap'],k['op']) for i,((a,ko),k) in enumerate(zip(K,D.KEY)))+"</div>")
-    h.append("<div style='break-before:page'><div class=hd style='border-bottom-width:1pt'><h2 style='font-size:18pt'>가이드 정답과 해석</h2><span class='r'>해결 전략 1–4</span></div>"+''.join(an(f'G{i+1}',k['ans'],k['ko'],k['why'],k['trap'],k['op'],k['chk']) for i,k in enumerate(D.GKEY))+"</div>")
-    open(f'{H}/{wk}/book.html','w',encoding='utf-8').write(f"<!doctype html><html lang=ko><meta charset=utf-8><title>{D.OUT}</title><style>{face()}{CSS}</style><body>{''.join(h)}</body></html>")
+    h.append(f"<div style='break-before:page'><div class=hd style='border-bottom-width:1pt'><h2 style='font-size:22pt'>정답과 해석</h2>{CHK if hasattr(D,'TYP') and not final else ''}<span class='r s n' style='font-weight:600;font-size:11.5pt'>Answer Key</span></div><div class=ak{'' if len(T)>5 else f' style="grid-template-columns:repeat({len(T)},1fr)"'}>{ak}</div>"+''.join(an(f'{i+1:02d}',a,ko,k['why'],k['trap'],k['op']) for i,((a,ko),k) in enumerate(zip(K,D.KEY)))+"</div>")
+    h.append(f"<div style='break-before:page'><div class=hd style='border-bottom-width:1pt'><h2 style='font-size:18pt'>가이드 정답과 해석</h2><span class='r'>해결 전략 1–{len(G)}</span></div>"+''.join(an(f'G{i+1}',k['ans'],k['ko'],k['why'],k['trap'],k['op'],k['chk']) for i,k in enumerate(D.GKEY))+"</div>")
+    open(f'{H}/{wk}/book.html','w',encoding='utf-8').write(f"<!doctype html><html lang=ko><meta charset=utf-8><title>{D.OUT}</title><style>{face()}{EM if hasattr(D,'ITAL') else ''}{CSS}</style><body>{''.join(h)}</body></html>")
     print(len(T),'문항',len(h)-2,'쪽 + 정답')
-if __name__=='__main__': build(sys.argv[1])
+if __name__=='__main__': build(sys.argv[1],'final' in sys.argv)
